@@ -1,0 +1,41 @@
+rules_version = '2';
+
+// Speed Dial security rules.
+// Every path is owner-only; documents are shape-validated so a compromised
+// client can't store oversized or malformed data.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    match /users/{uid} {
+      allow read, write: if isOwner(uid);
+
+      match /speedDial/{contactId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.displayName is string
+          && request.resource.data.displayName.size() > 0
+          && request.resource.data.displayName.size() <= 200
+          && request.resource.data.phoneNumbers is list
+          && request.resource.data.phoneNumbers.size() > 0
+          && request.resource.data.phoneNumbers.size() <= 10
+          && (!('notes' in request.resource.data)
+              || request.resource.data.notes == null
+              || request.resource.data.notes.size() <= 500)
+          && (!('labels' in request.resource.data)
+              || request.resource.data.labels
+                  .hasOnly(['family', 'friends', 'work', 'emergency']));
+      }
+
+      match /settings/{docId} {
+        allow read, write: if isOwner(uid)
+          && docId in ['preferences', 'ordering'];
+      }
+    }
+
+    // Everything else is denied by default.
+  }
+}
