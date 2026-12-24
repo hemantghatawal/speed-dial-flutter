@@ -3,8 +3,6 @@ import 'package:flutter/material.dart' show ThemeMode;
 
 enum CardShape { rounded, circle, square }
 
-enum AvatarSize { small, medium, large }
-
 /// All synced user preferences. Persisted twice: as JSON in SharedPreferences
 /// (instant boot, no theme flash) and as a merge-written Firestore document
 /// (cross-device sync).
@@ -15,7 +13,6 @@ class UserPreferences {
     this.accentColor, // null = dynamic color (Material You)
     this.columns = 3,
     this.cardShape = CardShape.rounded,
-    this.avatarSize = AvatarSize.large,
     this.showNames = true,
     this.showNumbers = false,
   });
@@ -25,7 +22,6 @@ class UserPreferences {
 
   final int columns; // 1–3
   final CardShape cardShape;
-  final AvatarSize avatarSize;
   final bool showNames;
   final bool showNumbers;
 
@@ -37,7 +33,6 @@ class UserPreferences {
     int? Function()? accentColor,
     int? columns,
     CardShape? cardShape,
-    AvatarSize? avatarSize,
     bool? showNames,
     bool? showNumbers,
   }) {
@@ -47,7 +42,6 @@ class UserPreferences {
       accentColor: accentColor != null ? accentColor() : this.accentColor,
       columns: (columns ?? this.columns).clamp(minColumns, maxColumns),
       cardShape: cardShape ?? this.cardShape,
-      avatarSize: avatarSize ?? this.avatarSize,
       showNames: showNames ?? this.showNames,
       showNumbers: showNumbers ?? this.showNumbers,
     );
@@ -58,7 +52,6 @@ class UserPreferences {
     'grid': {
       'columns': columns,
       'cardShape': cardShape.name,
-      'avatarSize': avatarSize.name,
       'showNames': showNames,
       'showNumbers': showNumbers,
     },
@@ -80,9 +73,6 @@ class UserPreferences {
       cardShape:
           _enumByName(CardShape.values, grid['cardShape']) ??
           defaults.cardShape,
-      avatarSize:
-          _enumByName(AvatarSize.values, grid['avatarSize']) ??
-          defaults.avatarSize,
       showNames: (grid['showNames'] as bool?) ?? defaults.showNames,
       showNumbers: (grid['showNumbers'] as bool?) ?? defaults.showNumbers,
     );
@@ -103,7 +93,6 @@ class UserPreferences {
       other.accentColor == accentColor &&
       other.columns == columns &&
       other.cardShape == cardShape &&
-      other.avatarSize == avatarSize &&
       other.showNames == showNames &&
       other.showNumbers == showNumbers;
 
@@ -113,7 +102,6 @@ class UserPreferences {
     accentColor,
     columns,
     cardShape,
-    avatarSize,
     showNames,
     showNumbers,
   );

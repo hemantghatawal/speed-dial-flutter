@@ -189,11 +189,7 @@ class _Initials extends ConsumerWidget {
             ? const Alignment(0, -0.27)
             : Alignment.center,
         child: FractionallySizedBox(
-          widthFactor: switch (prefs.avatarSize) {
-            AvatarSize.small => 0.28,
-            AvatarSize.medium => 0.38,
-            AvatarSize.large => 0.46,
-          },
+          widthFactor: 0.46,
           heightFactor: 0.4,
           child: FittedBox(
             child: Text(

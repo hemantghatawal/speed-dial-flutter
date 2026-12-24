@@ -18,7 +18,6 @@ void main() {
       accentColor: 0xFF00897B,
       columns: 1,
       cardShape: CardShape.square,
-      avatarSize: AvatarSize.small,
       showNames: false,
       showNumbers: true,
     );

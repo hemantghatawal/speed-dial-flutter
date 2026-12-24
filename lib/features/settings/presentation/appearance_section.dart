@@ -109,13 +109,6 @@ class AppearanceSection extends ConsumerWidget {
           CardShape.values,
           (v) => notifier.update((p) => p.copyWith(cardShape: v)),
         ),
-        _enumTile<AvatarSize>(
-          context,
-          'Initials size',
-          prefs.avatarSize,
-          AvatarSize.values,
-          (v) => notifier.update((p) => p.copyWith(avatarSize: v)),
-        ),
         SwitchListTile(
           title: const Text('Show names'),
           value: prefs.showNames,

@@ -82,6 +82,7 @@ void main() {
         'Reorder contacts',
         'Layout',
         'Text size',
+        'Initials size',
       ]) {
         expect(find.text(item), findsNothing);
       }
