@@ -3,7 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:speed_dial/features/auth/data/firebase_auth_repository.dart';
-import 'package:speed_dial/firebase_options.dart';
+import 'package:speed_dial/core/config/firebase_status.dart';
 import 'package:speed_dial/features/auth/domain/app_user.dart';
 import 'package:speed_dial/features/auth/domain/auth_repository.dart';
 
@@ -29,7 +29,7 @@ final authRepositoryProvider = Provider<AuthRepository>(
 /// every user-data provider. Short-circuits when Firebase isn't configured
 /// so an unconfigured checkout (and widget tests) never touch Firebase.
 final authStateProvider = StreamProvider<AppUser?>((ref) {
-  if (!DefaultFirebaseOptions.isConfigured) return Stream.value(null);
+  if (!ref.watch(firebaseReadyProvider)) return Stream.value(null);
   return ref.watch(authRepositoryProvider).authStateChanges();
 });
 

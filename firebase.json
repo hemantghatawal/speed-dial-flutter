@@ -1,0 +1,24 @@
+{
+  "firestore": {
+    "rules": "firebase/firestore.rules"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "speed-dial-33dc4",
+          "appId": "1:638871359707:android:1ed2cd2f7985dd4e7fbcfe",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "speed-dial-33dc4",
+          "configurations": {
+            "android": "1:638871359707:android:1ed2cd2f7985dd4e7fbcfe"
+          }
+        }
+      }
+    }
+  }
+}
