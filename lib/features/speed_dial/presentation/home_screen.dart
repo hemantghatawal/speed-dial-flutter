@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:speed_dial/features/contacts/application/contact_photos.dart';
 import 'package:speed_dial/features/contacts/application/contact_picker_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -88,6 +89,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           onRefresh: () async {
             ref.invalidate(speedDialContactsProvider);
             ref.invalidate(contactOrderProvider);
+            ref.invalidate(numberOwnersProvider);
             ref.invalidate(deviceContactsProvider);
             await ref.read(speedDialContactsProvider.future);
           },

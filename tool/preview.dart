@@ -1,3 +1,4 @@
+import 'package:speed_dial/features/contacts/application/contact_photos.dart';
 // Emulator-only entry point. Never connects to Firebase or places calls.
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -93,6 +94,7 @@ Future<void> main() async {
     }
   }
   image?.dispose();
+  final photos = indexContactPhotos(devices);
   runApp(
     ProviderScope(
       overrides: [
@@ -116,6 +118,7 @@ Future<void> main() async {
           (_) => Stream.value(contacts.map((c) => c.id).toList()),
         ),
         isOfflineProvider.overrideWith((_) => Stream.value(false)),
+        contactPhotosProvider.overrideWith((ref, number) => photos[number]),
         deviceContactsProvider.overrideWith((_) async => devices),
         callLauncherProvider.overrideWithValue(const _PreviewLauncher()),
         quickActionsSyncProvider.overrideWith((_) {}),

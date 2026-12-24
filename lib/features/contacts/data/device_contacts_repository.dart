@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:flutter_contacts/flutter_contacts.dart';
 
 import 'package:speed_dial/features/contacts/domain/device_contact.dart';
@@ -6,6 +7,32 @@ import 'package:speed_dial/features/contacts/domain/device_contact.dart';
 /// app never writes to the device address book, and the address book stays local.
 class DeviceContactsRepository {
   const DeviceContactsRepository();
+
+  Future<List<DeviceContact>> getNumbers() async {
+    final contacts = await FlutterContacts.getAll(
+      properties: {ContactProperty.phone},
+    );
+    return [
+      for (final contact in contacts)
+        if (contact.id != null && contact.phones.isNotEmpty)
+          DeviceContact(
+            id: contact.id!,
+            displayName: contact.displayName ?? '',
+            phones: [
+              for (final phone in contact.phones)
+                DevicePhone(label: '', number: phone.number),
+            ],
+          ),
+    ];
+  }
+
+  Future<Uint8List?> thumbnail(String id) async {
+    final contact = await FlutterContacts.get(
+      id,
+      properties: {ContactProperty.photoThumbnail},
+    );
+    return contact?.photo?.thumbnail;
+  }
 
   Future<List<DeviceContact>> getContacts() async {
     final contacts = await FlutterContacts.getAll(
@@ -30,8 +57,10 @@ class DeviceContactsRepository {
           ),
         )
         .toList()
-      ..sort((a, b) =>
-          a.displayName.toLowerCase().compareTo(b.displayName.toLowerCase()));
+      ..sort(
+        (a, b) =>
+            a.displayName.toLowerCase().compareTo(b.displayName.toLowerCase()),
+      );
   }
 
   String _labelOf(Phone phone) {

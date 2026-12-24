@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:speed_dial/features/speed_dial/data/firestore_speed_dial_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:speed_dial/features/speed_dial/domain/speed_dial_contact.dart';
@@ -19,6 +22,28 @@ void main() {
     notes: 'Call on Sundays',
     isFavorite: true,
   );
+
+  test('sync preserves unchanged cards when another card changes', () async {
+    final db = FakeFirebaseFirestore();
+    final repo = FirestoreSpeedDialRepository(db);
+    await repo.upsert('user', contact);
+    final stream = StreamIterator(repo.watchContacts('user'));
+    addTearDown(stream.cancel);
+    expect(await stream.moveNext(), isTrue);
+    final original = stream.current.single;
+    final other = db
+        .collection('users')
+        .doc('user')
+        .collection('speedDial')
+        .doc('other');
+    await other.set(contact.toMap());
+    expect(await stream.moveNext(), isTrue);
+    expect(stream.current, hasLength(2));
+    expect(stream.current, contains(same(original)));
+    await other.delete();
+    expect(await stream.moveNext(), isTrue);
+    expect(stream.current.single, same(original));
+  });
 
   test('round-trips through Firestore map', () {
     final restored = SpeedDialContact.fromMap('id-1', contact.toMap());

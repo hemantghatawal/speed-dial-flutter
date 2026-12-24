@@ -17,11 +17,12 @@ Future<List<Override>> bootstrap() async {
 
   final options = DefaultFirebaseOptions.currentPlatform;
   final configured = options.apiKey != 'REPLACE_ME';
+  final preferences = SharedPreferences.getInstance();
   if (configured) {
     await Firebase.initializeApp(options: options);
   }
 
-  final sharedPreferences = await SharedPreferences.getInstance();
+  final sharedPreferences = await preferences;
   return [
     firebaseReadyProvider.overrideWithValue(configured),
     sharedPreferencesProvider.overrideWithValue(sharedPreferences),

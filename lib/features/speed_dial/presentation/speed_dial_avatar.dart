@@ -8,9 +8,8 @@ import 'package:speed_dial/features/contacts/application/contact_photos.dart';
 import 'package:speed_dial/features/speed_dial/domain/speed_dial_contact.dart';
 
 Uint8List? contactPortrait(WidgetRef ref, SpeedDialContact contact) {
-  final photo = ref.watch(
-    contactPhotosProvider.select((photos) => photos[contact.preferredNumber]),
-  );
+  if (contact.customPhoto != null) return contact.customPhoto;
+  final photo = ref.watch(contactPhotosProvider(contact.preferredNumber));
   return contact.portrait(photo);
 }
 

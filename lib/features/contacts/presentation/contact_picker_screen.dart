@@ -60,9 +60,9 @@ class _ContactPickerScreenState extends ConsumerState<ContactPickerScreen>
         data: (status) => switch (status) {
           ContactsPermission.granted => _buildPicker(),
           ContactsPermission.denied => _PermissionRationale(
-              onRequest: () =>
-                  ref.read(contactsPermissionProvider.notifier).request(),
-            ),
+            onRequest: () =>
+                ref.read(contactsPermissionProvider.notifier).request(),
+          ),
           ContactsPermission.permanentlyDenied =>
             _PermissionRationale.permanentlyDenied(
               onOpenSettings: () =>
@@ -105,14 +105,21 @@ class _ContactPickerScreenState extends ConsumerState<ContactPickerScreen>
             ),
             data: (contacts) {
               final query = _query.toLowerCase();
+              final digits = phones.digitsOnly(query);
               final filtered = query.isEmpty
                   ? contacts
                   : contacts
-                      .where((c) =>
-                          c.displayName.toLowerCase().contains(query) ||
-                          c.phones
-                              .any((p) => phones.matches(p.number, query)))
-                      .toList();
+                        .where(
+                          (c) =>
+                              c.displayName.toLowerCase().contains(query) ||
+                              (digits.isNotEmpty &&
+                                  c.phones.any(
+                                    (p) => phones
+                                        .digitsOnly(p.number)
+                                        .contains(digits),
+                                  )),
+                        )
+                        .toList();
               if (filtered.isEmpty) {
                 return const EmptyState(
                   icon: Icons.person_search,
@@ -125,7 +132,8 @@ class _ContactPickerScreenState extends ConsumerState<ContactPickerScreen>
                 itemBuilder: (context, index) {
                   final contact = filtered[index];
                   final alreadyAdded = contact.phones.any(
-                      (p) => existingNumbers.contains(phones.normalize(p.number)));
+                    (p) => existingNumbers.contains(phones.normalize(p.number)),
+                  );
                   return ListTile(
                     leading: ContactAvatar(
                       displayName: contact.displayName,
@@ -143,9 +151,9 @@ class _ContactPickerScreenState extends ConsumerState<ContactPickerScreen>
                             label: const Text('Added'),
                             visualDensity: VisualDensity.compact,
                             side: BorderSide.none,
-                            backgroundColor: Theme.of(context)
-                                .colorScheme
-                                .secondaryContainer,
+                            backgroundColor: Theme.of(
+                              context,
+                            ).colorScheme.secondaryContainer,
                           )
                         : null,
                     onTap: () => _select(contact),
@@ -213,12 +221,11 @@ class _ContactPickerScreenState extends ConsumerState<ContactPickerScreen>
 }
 
 class _PermissionRationale extends StatelessWidget {
-  const _PermissionRationale({required this.onRequest})
-      : onOpenSettings = null;
+  const _PermissionRationale({required this.onRequest}) : onOpenSettings = null;
 
-  const _PermissionRationale.permanentlyDenied(
-      {required VoidCallback this.onOpenSettings})
-      : onRequest = null;
+  const _PermissionRationale.permanentlyDenied({
+    required VoidCallback this.onOpenSettings,
+  }) : onRequest = null;
 
   final VoidCallback? onRequest;
   final VoidCallback? onOpenSettings;
@@ -231,11 +238,11 @@ class _PermissionRationale extends StatelessWidget {
       title: 'Contacts access needed',
       message: permanentlyDenied
           ? 'Contacts permission is turned off for Speed Dial. Enable it in '
-              'system settings to pick contacts. Your contact list is only '
-              'read on this device — it is never uploaded.'
+                'system settings to pick contacts. Your contact list is only '
+                'read on this device — it is never uploaded.'
           : 'Speed Dial reads your contacts so you can pick the people you '
-              'call most. Your contact list is only read on this device — '
-              'it is never uploaded.',
+                'call most. Your contact list is only read on this device — '
+                'it is never uploaded.',
       actionLabel: permanentlyDenied ? 'Open settings' : 'Allow access',
       onAction: permanentlyDenied ? onOpenSettings : onRequest,
     );

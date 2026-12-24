@@ -31,12 +31,19 @@ class FirestoreSpeedDialRepository implements SpeedDialRepository {
 
   @override
   Stream<List<SpeedDialContact>> watchContacts(String uid) {
-    return _collection(uid).snapshots().map(
-      (snapshot) => snapshot.docs
-          .map((doc) => readContact(doc.id, doc.data()))
-          .where((c) => c.phoneNumbers.isNotEmpty)
-          .toList(),
-    );
+    // Keep unchanged portraits identical so Flutter can reuse decoded images.
+    final contacts = <String, SpeedDialContact>{};
+    return _collection(uid).snapshots().map((snapshot) {
+      for (final change in snapshot.docChanges) {
+        final doc = change.doc;
+        if (change.type == DocumentChangeType.removed) {
+          contacts.remove(doc.id);
+        } else {
+          contacts[doc.id] = readContact(doc.id, doc.data()!);
+        }
+      }
+      return contacts.values.where((c) => c.phoneNumbers.isNotEmpty).toList();
+    });
   }
 
   @override

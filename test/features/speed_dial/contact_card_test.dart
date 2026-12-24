@@ -27,7 +27,7 @@ void main() {
           (320 - 32 - (columns - 1) * ContactCard.spacing(prefs)) / columns;
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [contactPhotosProvider.overrideWithValue({})],
+          overrides: [contactPhotosProvider('1234567').overrideWithValue(null)],
           child: MaterialApp(
             home: MediaQuery(
               data: const MediaQueryData(textScaler: TextScaler.linear(1.5)),
@@ -81,7 +81,7 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
-              contactPhotosProvider.overrideWithValue({'1234567': bytes}),
+              contactPhotosProvider('1234567').overrideWithValue(bytes),
             ],
             child: MaterialApp(
               home: Center(
