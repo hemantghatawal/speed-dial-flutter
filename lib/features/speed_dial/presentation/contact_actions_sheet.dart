@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:speed_dial/features/speed_dial/presentation/contact_editor_screen.dart';
 import 'package:speed_dial/features/speed_dial/presentation/speed_dial_avatar.dart';
 import 'package:speed_dial/core/widgets/error_view.dart';
 import 'package:speed_dial/features/calling/presentation/call_helpers.dart';
 import 'package:speed_dial/features/speed_dial/application/speed_dial_actions.dart';
 import 'package:speed_dial/features/speed_dial/domain/speed_dial_contact.dart';
 
-/// Long-press context menu: Call · SMS · WhatsApp · Details · Edit ·
-/// Favorite · Delete (with undo).
+/// Contact actions shown after holding a card without dragging it.
 Future<void> showContactActionsSheet(
   BuildContext context,
   WidgetRef ref,
@@ -18,9 +18,12 @@ Future<void> showContactActionsSheet(
   return showModalBottomSheet(
     context: context,
     showDragHandle: true,
+    isScrollControlled: true,
+    useSafeArea: true,
     builder: (sheetContext) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      child: ListView(
+        shrinkWrap: true,
+        padding: EdgeInsets.zero,
         children: [
           ListTile(
             leading: SpeedDialAvatar(contact: contact, radius: 20),
@@ -28,6 +31,23 @@ Future<void> showContactActionsSheet(
             subtitle: Text(contact.preferredPhone.number),
           ),
           const Divider(height: 1),
+          Consumer(
+            builder: (_, sheetRef, _) => ListTile(
+              leading: const Icon(Icons.add_photo_alternate_outlined),
+              title: Text(
+                contactPortrait(sheetRef, contact) == null
+                    ? 'Add photo'
+                    : 'Change photo',
+              ),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                context.push(
+                  '/speed-dial/edit/${contact.id}',
+                  extra: ContactEditorIntent.pickPhoto,
+                );
+              },
+            ),
+          ),
           ListTile(
             leading: const Icon(Icons.call),
             title: const Text('Call'),

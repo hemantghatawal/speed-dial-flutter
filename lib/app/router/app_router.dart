@@ -60,8 +60,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/speed-dial/edit/:id',
-        builder: (_, state) =>
-            ContactEditorScreen(contactId: state.pathParameters['id']!),
+        builder: (_, state) => ContactEditorScreen(
+          contactId: state.pathParameters['id']!,
+          pickPhotoOnOpen: state.extra == ContactEditorIntent.pickPhoto,
+        ),
       ),
       GoRoute(
         path: '/speed-dial/:id',

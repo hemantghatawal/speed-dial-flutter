@@ -12,17 +12,24 @@ import 'package:speed_dial/features/speed_dial/data/contact_photo_picker.dart';
 
 final contactPhotoPickerProvider = Provider((ref) => pickContactPhoto);
 
+enum ContactEditorIntent { pickPhoto }
+
 /// Creates or edits a speed dial entry: preferred number, nickname,
 /// notes, favorite. [draft] (with empty id) = create mode; [contactId] = edit.
 class ContactEditorScreen extends ConsumerStatefulWidget {
-  const ContactEditorScreen({super.key, this.draft, this.contactId})
-    : assert(
-        draft != null || contactId != null,
-        'Editor needs a draft or an existing contact id',
-      );
+  const ContactEditorScreen({
+    super.key,
+    this.draft,
+    this.contactId,
+    this.pickPhotoOnOpen = false,
+  }) : assert(
+         draft != null || contactId != null,
+         'Editor needs a draft or an existing contact id',
+       );
 
   final SpeedDialContact? draft;
   final String? contactId;
+  final bool pickPhotoOnOpen;
 
   @override
   ConsumerState<ContactEditorScreen> createState() =>
@@ -44,6 +51,11 @@ class _ContactEditorScreenState extends ConsumerState<ContactEditorScreen> {
     _contact = widget.draft ?? ref.read(contactByIdProvider(widget.contactId!));
     _nickname = TextEditingController(text: _contact?.nickname ?? '');
     _notes = TextEditingController(text: _contact?.notes ?? '');
+    if (widget.pickPhotoOnOpen && _contact != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && ModalRoute.of(context)?.isCurrent == true) _pickPhoto();
+      });
+    }
   }
 
   @override

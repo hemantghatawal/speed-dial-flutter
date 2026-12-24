@@ -1,3 +1,9 @@
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:image/image.dart' as img;
+import 'package:speed_dial/features/speed_dial/presentation/contact_editor_screen.dart';
+import 'package:speed_dial/features/speed_dial/presentation/contact_card.dart';
+import 'package:speed_dial/features/speed_dial/data/firestore_speed_dial_repository.dart';
+import 'package:speed_dial/features/speed_dial/domain/speed_dial_contact.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,42 +20,91 @@ import 'package:speed_dial/features/settings/data/preferences_repository.dart';
 import 'package:speed_dial/features/sync/application/connectivity_provider.dart';
 import 'package:speed_dial/features/widgets_platform/application/quick_actions_service.dart';
 
+Future<void> startApp(WidgetTester tester, {FakeFirebaseFirestore? db}) async {
+  tester.view.physicalSize = const Size(360, 800);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  SharedPreferences.setMockInitialValues({});
+  final prefs = await SharedPreferences.getInstance();
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        firebaseReadyProvider.overrideWithValue(true),
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        authStateProvider.overrideWith(
+          (_) => Stream.value(
+            const AppUser(
+              uid: 'test',
+              displayName: 'Test',
+              email: 'test@example.com',
+            ),
+          ),
+        ),
+        currentUidProvider.overrideWithValue(db == null ? null : 'test'),
+        if (db != null) firestoreProvider.overrideWithValue(db),
+        if (db != null)
+          contactPhotoPickerProvider.overrideWithValue(
+            () async => img.encodePng(img.Image(width: 24, height: 24)),
+          ),
+        preferencesRepositoryProvider.overrideWithValue(
+          PreferencesRepository(prefs, null),
+        ),
+        deviceContactsProvider.overrideWith((_) async => const []),
+        quickActionsSyncProvider.overrideWith((_) {}),
+        isOfflineProvider.overrideWith((_) => Stream.value(false)),
+      ],
+      child: const SpeedDialApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
 void main() {
+  testWidgets('hold an existing card, preview a photo, save and change it', (
+    tester,
+  ) async {
+    final db = FakeFirebaseFirestore();
+    final repo = FirestoreSpeedDialRepository(db);
+    await repo.upsert(
+      'test',
+      const SpeedDialContact(
+        id: 'sam',
+        displayName: 'Sam',
+        preferredNumber: '123',
+        phoneNumbers: [
+          ContactPhone(number: '123', normalized: '123', label: 'mobile'),
+        ],
+      ),
+    );
+    await startApp(tester, db: db);
+    await tester.longPress(find.byType(ContactCard));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add photo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Remove photo'), findsOneWidget);
+    expect((await repo.watchContacts('test').first).single.customPhoto, isNull);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(
+      (await repo.watchContacts('test').first).single.customPhoto,
+      isNotEmpty,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(ContactCard),
+        matching: find.byType(Image),
+      ),
+      findsOneWidget,
+    );
+    await tester.longPress(find.byType(ContactCard));
+    await tester.pumpAndSettle();
+    expect(find.text('Change photo'), findsOneWidget);
+  });
   testWidgets(
     'Settings includes appearance below backup with a responsive grid',
     (tester) async {
-      tester.view.physicalSize = const Size(360, 800);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await SharedPreferences.getInstance();
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            firebaseReadyProvider.overrideWithValue(true),
-            sharedPreferencesProvider.overrideWithValue(prefs),
-            authStateProvider.overrideWith(
-              (_) => Stream.value(
-                const AppUser(
-                  uid: 'test',
-                  displayName: 'Test',
-                  email: 'test@example.com',
-                ),
-              ),
-            ),
-            currentUidProvider.overrideWithValue(null),
-            preferencesRepositoryProvider.overrideWithValue(
-              PreferencesRepository(prefs, null),
-            ),
-            deviceContactsProvider.overrideWith((_) async => const []),
-            quickActionsSyncProvider.overrideWith((_) {}),
-            isOfflineProvider.overrideWith((_) => Stream.value(false)),
-          ],
-          child: const SpeedDialApp(),
-        ),
-      );
-      await tester.pumpAndSettle();
+      await startApp(tester);
       expect(find.text('Speed Dial'), findsOneWidget);
       expect(find.byType(SearchBar), findsNothing);
       expect(find.byType(FilterChip), findsNothing);
