@@ -8,24 +8,10 @@ Firebase — while your full device contact list never leaves your phone.
 
 Keep the existing Flutter, Riverpod, GoRouter and Firebase stack. Prioritize a
 physical Android device test covering Google sign-in, contact selection,
-direct calling and the dialer fallback, restart and offline edits followed by sync. Configure
-release signing before distribution. Defer new features until these checks pass.
-
-## What's implemented (Phases 0–6 of the roadmap)
-
-- **Auth:** Google Sign-In (google_sign_in 7 + Firebase Auth), persistent
-  session, profile screen, secure sign-out (clears the local Firestore cache).
-- **Speed dial core:** device-contact picker with search and permission flow
-  (denied / permanently-denied / settings deep link), multi-number selection,
-  editor (nickname, notes, favorite, preferred number), Firestore
-  persistence with offline support.
-- **Home:** contact photos, responsive grid with one to three cards per row,
-  empty/loading/error states, pull-to-refresh, offline banner.
-- **Calling:** one-tap Android calling with CALL_PHONE permission, dialer fallback when denied,
-  long-press menu (Call · Message · WhatsApp · Details · Edit · Favorite ·
-  Remove with undo).
-- **Ordering:** Hold a tile and drag it onto another to move it. Release without
-  moving for contact options. Each completed move saves the new order once.
+direct calling and the with dialer fallback when denied.
+- **Edit:** Tap Edit, then select a card to change its photo or remove it
+  from Speed Dial with undo. Tap Done to return to calling.
+- **Ordering:** Hold a tile and drag it onto another to move it.
 - **Customization & sync:** theme (light/dark/system), Material You dynamic
   color or accent color, grid/card customization with live
   preview; preferences dual-written to SharedPreferences (instant boot) and

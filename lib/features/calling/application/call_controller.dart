@@ -26,14 +26,6 @@ class CallController {
       _calling = false;
     }
   }
-
-  Future<void> sms(SpeedDialContact contact) async {
-    await _ref.read(callLauncherProvider).sms(contact.preferredNumber);
-  }
-
-  Future<void> whatsapp(SpeedDialContact contact) async {
-    await _ref.read(callLauncherProvider).whatsapp(contact.preferredNumber);
-  }
 }
 
 final callControllerProvider = Provider<CallController>(CallController.new);

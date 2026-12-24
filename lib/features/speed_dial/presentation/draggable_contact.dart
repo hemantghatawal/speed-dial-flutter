@@ -1,19 +1,15 @@
 import 'package:flutter/material.dart';
 
-/// A stationary hold opens the actions sheet on release. Once the finger
-/// moves, the gesture belongs only to reordering, even if the drop is cancelled.
 class DraggableContact extends StatefulWidget {
   const DraggableContact({
     super.key,
     required this.id,
     required this.onMove,
-    required this.onOptions,
     required this.child,
   });
 
   final String id;
   final void Function(String from, String to) onMove;
-  final VoidCallback onOptions;
   final Widget child;
 
   @override
@@ -24,13 +20,11 @@ class _DraggableContactState extends State<DraggableContact>
     with AutomaticKeepAliveClientMixin {
   EdgeDraggingAutoScroller? _scroller;
   Offset _distance = Offset.zero;
-  bool _moved = false;
 
   @override
   bool get wantKeepAlive => _scroller != null;
 
   void _start() {
-    _moved = false;
     _distance = Offset.zero;
     _scroller = EdgeDraggingAutoScroller(
       Scrollable.of(context),
@@ -41,8 +35,7 @@ class _DraggableContactState extends State<DraggableContact>
 
   void _update(DragUpdateDetails details) {
     _distance += details.delta;
-    if (_distance.distance > 8) _moved = true;
-    if (_moved) {
+    if (_distance.distance > 8) {
       _scroller?.startAutoScrollIfNecessary(
         Rect.fromCenter(center: details.globalPosition, width: 2, height: 96),
       );
@@ -53,7 +46,6 @@ class _DraggableContactState extends State<DraggableContact>
     _scroller?.stopAutoScroll();
     _scroller = null;
     updateKeepAlive();
-    if (!_moved && !details.wasAccepted) widget.onOptions();
   }
 
   @override

@@ -78,7 +78,6 @@ void main() {
         final width =
             (360 - 32 - (columns - 1) * ContactCard.spacing(prefs)) / columns;
         var taps = 0;
-        var holds = 0;
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
@@ -92,7 +91,6 @@ void main() {
                     contact: person,
                     prefs: prefs,
                     onTap: () => taps++,
-                    onLongPress: () => holds++,
                   ),
                 ),
               ),
@@ -106,9 +104,7 @@ void main() {
         expect(tile.right - name.right, inInclusiveRange(6, 12));
         expect(tile.bottom - name.bottom, inInclusiveRange(5, 10));
         await tester.tapAt(name.center);
-        await tester.longPressAt(tile.center);
         expect(taps, 1);
-        expect(holds, 1);
       },
     );
   }

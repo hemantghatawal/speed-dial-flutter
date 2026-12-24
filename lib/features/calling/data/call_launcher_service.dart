@@ -6,7 +6,6 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:speed_dial/core/error/app_exception.dart';
 import 'package:speed_dial/core/services/phone_number_service.dart';
 
-/// Launches the platform dialer / SMS app / WhatsApp for a number.
 class CallLauncherService {
   const CallLauncherService(this._phones);
 
@@ -30,15 +29,9 @@ class CallLauncherService {
         // A device policy may restrict direct calls. Keep the dialer usable.
       }
     }
-    await _launch(Uri(scheme: 'tel', path: target), 'phone app');
-  }
-
-  Future<void> sms(String number) =>
-      _launch(Uri(scheme: 'sms', path: _validated(number)), 'messages app');
-
-  Future<void> whatsapp(String number) {
-    final digits = _phones.digitsOnly(_validated(number));
-    return _launch(Uri.https('wa.me', '/$digits'), 'WhatsApp', external: true);
+    if (!await launchUrl(Uri(scheme: 'tel', path: target))) {
+      throw PlatformActionException('Could not open phone app');
+    }
   }
 
   String _validated(String number) {
@@ -46,17 +39,5 @@ class CallLauncherService {
       throw PlatformActionException('"$number" is not a valid phone number');
     }
     return _phones.normalize(number);
-  }
-
-  Future<void> _launch(Uri uri, String appName, {bool external = false}) async {
-    final ok = await launchUrl(
-      uri,
-      mode: external
-          ? LaunchMode.externalApplication
-          : LaunchMode.platformDefault,
-    );
-    if (!ok) {
-      throw PlatformActionException('Could not open $appName');
-    }
   }
 }

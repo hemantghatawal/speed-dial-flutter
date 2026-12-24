@@ -221,7 +221,6 @@ class _GridPreview extends StatelessWidget {
           ),
         ],
         preferredNumber: '9876543210',
-        isFavorite: i == 0,
       ),
   ];
 
@@ -238,12 +237,7 @@ class _GridPreview extends StatelessWidget {
         for (final contact in (contacts.isEmpty ? _samples : contacts).take(
           prefs.columns,
         ))
-          ContactCard(
-            contact: contact,
-            prefs: prefs,
-            onTap: () {},
-            onLongPress: () {},
-          ),
+          ContactCard(contact: contact, prefs: prefs, onTap: () {}),
       ],
     );
   }

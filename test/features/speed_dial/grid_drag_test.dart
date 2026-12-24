@@ -56,7 +56,6 @@ void main() {
     ) async {
       final moves = <String>[];
       var taps = 0;
-      var options = 0;
       final controller = ScrollController();
       addTearDown(controller.dispose);
       await tester.pumpWidget(
@@ -74,7 +73,6 @@ void main() {
                 itemBuilder: (_, i) => DraggableContact(
                   id: '$i',
                   onMove: (from, to) => moves.add('$from-$to'),
-                  onOptions: () => options++,
                   child: Material(
                     child: InkWell(
                       onTap: () => taps++,
@@ -93,7 +91,6 @@ void main() {
       await tester.longPressAt(start);
       await tester.pumpAndSettle();
       expect(taps, 1);
-      expect(options, 1);
       final drag = await tester.startGesture(start);
       await tester.pump(const Duration(milliseconds: 600));
       await drag.moveTo(end);
@@ -113,7 +110,6 @@ void main() {
       await scroll.up();
       await tester.pumpAndSettle();
       expect(moves.length, 2);
-      expect(options, 1);
       expect(taps, 1);
     });
   }

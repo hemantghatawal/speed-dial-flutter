@@ -32,7 +32,7 @@ class ValidationException extends AppException {
   const ValidationException(super.message);
 }
 
-/// A platform action (dial, sms, WhatsApp) could not be launched.
+/// A platform action could not be launched.
 class PlatformActionException extends AppException {
   const PlatformActionException(super.message);
 }

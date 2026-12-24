@@ -27,10 +27,6 @@ class _PreviewLauncher extends CallLauncherService {
   const _PreviewLauncher() : super(const PhoneNumberService());
   @override
   Future<void> call(String number) async {}
-  @override
-  Future<void> sms(String number) async {}
-  @override
-  Future<void> whatsapp(String number) async {}
 }
 
 Future<void> main() async {

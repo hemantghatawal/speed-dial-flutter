@@ -12,79 +12,107 @@ import 'package:speed_dial/features/speed_dial/application/speed_dial_providers.
 import 'package:speed_dial/features/speed_dial/application/speed_dial_actions.dart';
 import 'package:speed_dial/features/speed_dial/presentation/draggable_contact.dart';
 import 'package:speed_dial/features/speed_dial/domain/speed_dial_contact.dart';
-import 'package:speed_dial/features/speed_dial/presentation/contact_actions_sheet.dart';
 import 'package:speed_dial/features/speed_dial/presentation/contact_card.dart';
 import 'package:speed_dial/features/sync/application/connectivity_provider.dart';
 
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  bool _editing = false;
+
+  @override
+  Widget build(BuildContext context) {
     final prefs = ref.watch(preferencesProvider);
     final contacts = ref.watch(orderedContactsProvider);
     final offline = ref.watch(isOfflineProvider).value ?? false;
 
-    return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: 68,
-        scrolledUnderElevation: 0,
-        titleSpacing: 16,
-        title: const FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            'Speed Dial',
-            style: TextStyle(
-              fontSize: 23,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.8,
-            ),
-          ),
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Settings',
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => context.push('/settings'),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(right: 12, left: 4),
-            child: IconButton.filled(
-              tooltip: 'Add contact',
-              icon: const Icon(Icons.add_rounded, size: 26),
-              onPressed: () => context.push('/contacts/pick'),
-            ),
-          ),
-        ],
-      ),
-      body: RefreshIndicator(
-        onRefresh: () async {
-          ref.invalidate(speedDialContactsProvider);
-          ref.invalidate(contactOrderProvider);
-          ref.invalidate(deviceContactsProvider);
-          await ref.read(speedDialContactsProvider.future);
-        },
-        child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            if (offline) const SliverToBoxAdapter(child: _OfflineBanner()),
-            contacts.when(
-              loading: () => const SliverFillRemaining(
-                child: Center(child: CircularProgressIndicator()),
+    return PopScope(
+      canPop: !_editing,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _editing) setState(() => _editing = false);
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          toolbarHeight: 68,
+          scrolledUnderElevation: 0,
+          titleSpacing: 16,
+          title: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              _editing ? 'Select a contact' : 'Speed Dial',
+              style: const TextStyle(
+                fontSize: 23,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.8,
               ),
-              error: (error, _) => SliverFillRemaining(
-                child: ErrorView(
-                  error: error,
-                  onRetry: () => ref.invalidate(speedDialContactsProvider),
+            ),
+          ),
+          actions: [
+            if (_editing)
+              Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: FilledButton(
+                  onPressed: () => setState(() => _editing = false),
+                  child: const Text('Done'),
+                ),
+              )
+            else ...[
+              if (contacts.value?.isNotEmpty ?? false)
+                TextButton(
+                  onPressed: () => setState(() => _editing = true),
+                  child: const Text('Edit'),
+                ),
+
+              IconButton(
+                tooltip: 'Settings',
+                icon: const Icon(Icons.settings_outlined),
+                onPressed: () => context.push('/settings'),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(right: 12, left: 4),
+                child: IconButton.filled(
+                  tooltip: 'Add contact',
+                  icon: const Icon(Icons.add_rounded, size: 26),
+                  onPressed: () => context.push('/contacts/pick'),
                 ),
               ),
-              data: (list) => _buildContacts(context, ref, list, prefs),
-            ),
-            const SliverSafeArea(
-              top: false,
-              sliver: SliverToBoxAdapter(child: SizedBox(height: 16)),
-            ),
+            ],
           ],
+        ),
+        body: RefreshIndicator(
+          onRefresh: () async {
+            ref.invalidate(speedDialContactsProvider);
+            ref.invalidate(contactOrderProvider);
+            ref.invalidate(deviceContactsProvider);
+            await ref.read(speedDialContactsProvider.future);
+          },
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              if (offline) const SliverToBoxAdapter(child: _OfflineBanner()),
+              contacts.when(
+                loading: () => const SliverFillRemaining(
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+                error: (error, _) => SliverFillRemaining(
+                  child: ErrorView(
+                    error: error,
+                    onRetry: () => ref.invalidate(speedDialContactsProvider),
+                  ),
+                ),
+                data: (list) => _buildContacts(context, ref, list, prefs),
+              ),
+              const SliverSafeArea(
+                top: false,
+                sliver: SliverToBoxAdapter(child: SizedBox(height: 16)),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -109,9 +137,13 @@ class HomeScreen extends ConsumerWidget {
       );
     }
 
-    void onTap(SpeedDialContact contact) => performCall(context, ref, contact);
-    void onLongPress(SpeedDialContact contact) =>
-        showContactActionsSheet(context, ref, contact);
+    void onTap(SpeedDialContact contact) {
+      if (_editing) {
+        context.push('/speed-dial/edit/${contact.id}');
+      } else {
+        performCall(context, ref, contact);
+      }
+    }
 
     return SliverPadding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -128,7 +160,6 @@ class HomeScreen extends ConsumerWidget {
           return DraggableContact(
             key: ValueKey(contact.id),
             id: contact.id,
-            onOptions: () => onLongPress(contact),
             onMove: (from, to) async {
               try {
                 await ref.read(speedDialActionsProvider).move(from, to);
@@ -137,6 +168,7 @@ class HomeScreen extends ConsumerWidget {
               }
             },
             child: ContactCard(
+              editing: _editing,
               contact: contact,
               prefs: prefs,
               onTap: () => onTap(contact),

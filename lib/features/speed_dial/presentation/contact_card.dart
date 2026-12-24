@@ -16,13 +16,13 @@ class ContactCard extends ConsumerWidget {
     required this.contact,
     required this.prefs,
     required this.onTap,
-    this.onLongPress,
+    this.editing = false,
   });
 
   final SpeedDialContact contact;
   final UserPreferences prefs;
   final VoidCallback onTap;
-  final VoidCallback? onLongPress;
+  final bool editing;
 
   static double spacing(UserPreferences prefs) => prefs.columns == 3 ? 8 : 12;
 
@@ -49,11 +49,10 @@ class ContactCard extends ConsumerWidget {
 
     return Semantics(
       button: true,
-      label:
-          'Call ${contact.shownName}${contact.isFavorite ? ', favorite' : ''}',
+      label: editing
+          ? 'Edit ${contact.shownName}'
+          : 'Call ${contact.shownName}',
       onTap: onTap,
-      onLongPress: onLongPress,
-      onLongPressHint: onLongPress == null ? null : 'Contact options',
       excludeSemantics: true,
       child: Material(
         clipBehavior: Clip.antiAlias,
@@ -90,7 +89,7 @@ class ContactCard extends ConsumerWidget {
                 ),
               _ContactLabel(contact: contact, prefs: prefs, hasPhoto: hasPhoto),
             ],
-            if (contact.isFavorite)
+            if (editing)
               Positioned(
                 top: rounded ? 12 : 6,
                 left: rounded ? 12 : 6,
@@ -98,19 +97,15 @@ class ContactCard extends ConsumerWidget {
                   radius: 10,
                   backgroundColor: Color(0x75000000),
                   child: Icon(
-                    Icons.star_rounded,
+                    Icons.edit_rounded,
                     size: 15,
-                    color: Color(0xffffda74),
+                    color: Colors.white,
                   ),
                 ),
               ),
             Material(
               type: MaterialType.transparency,
-              child: InkWell(
-                onTap: onTap,
-                onLongPress: onLongPress,
-                enableFeedback: false,
-              ),
+              child: InkWell(onTap: onTap, enableFeedback: false),
             ),
           ],
         ),

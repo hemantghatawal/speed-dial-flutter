@@ -61,9 +61,7 @@ Future<void> startApp(WidgetTester tester, {FakeFirebaseFirestore? db}) async {
 }
 
 void main() {
-  testWidgets('hold an existing card, preview a photo, save and change it', (
-    tester,
-  ) async {
+  testWidgets('Edit supports photo changes, removal and undo', (tester) async {
     final db = FakeFirebaseFirestore();
     final repo = FirestoreSpeedDialRepository(db);
     await repo.upsert(
@@ -79,6 +77,11 @@ void main() {
     );
     await startApp(tester, db: db);
     await tester.longPress(find.byType(ContactCard));
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsNothing);
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(ContactCard));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Add photo'));
     await tester.pumpAndSettle();
@@ -97,9 +100,28 @@ void main() {
       ),
       findsOneWidget,
     );
-    await tester.longPress(find.byType(ContactCard));
+    await tester.tap(find.byType(ContactCard));
     await tester.pumpAndSettle();
     expect(find.text('Change photo'), findsOneWidget);
+    for (final label in [
+      'Remove from Speed Dial',
+      'Cancel',
+      'Remove from Speed Dial',
+      'Remove',
+    ]) {
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+    expect(find.byType(ContactCard), findsNothing);
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(
+      (await repo.watchContacts('test').first).single.customPhoto,
+      isNotEmpty,
+    );
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit'), findsOneWidget);
   });
   testWidgets(
     'Settings includes appearance below backup with a responsive grid',

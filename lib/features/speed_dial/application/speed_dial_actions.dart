@@ -68,9 +68,6 @@ class SpeedDialActions {
     await _ref.read(orderingRepositoryProvider).setOrder(_uid, ids);
   }
 
-  Future<void> toggleFavorite(SpeedDialContact contact) =>
-      update(contact.copyWith(isFavorite: !contact.isFavorite));
-
   List<String> _currentOrder() {
     final ordered = _ref.read(orderedContactsProvider).value ?? const [];
     return ordered.map((c) => c.id).toList();

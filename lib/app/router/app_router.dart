@@ -11,7 +11,6 @@ import 'package:speed_dial/features/contacts/presentation/contact_picker_screen.
 import 'package:speed_dial/features/backup/presentation/backup_screen.dart';
 import 'package:speed_dial/features/settings/presentation/settings_screen.dart';
 import 'package:speed_dial/features/speed_dial/domain/speed_dial_contact.dart';
-import 'package:speed_dial/features/speed_dial/presentation/contact_details_screen.dart';
 import 'package:speed_dial/features/speed_dial/presentation/contact_editor_screen.dart';
 import 'package:speed_dial/features/speed_dial/presentation/home_screen.dart';
 import 'package:speed_dial/core/config/firebase_status.dart';
@@ -60,15 +59,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/speed-dial/edit/:id',
-        builder: (_, state) => ContactEditorScreen(
-          contactId: state.pathParameters['id']!,
-          pickPhotoOnOpen: state.extra == ContactEditorIntent.pickPhoto,
-        ),
-      ),
-      GoRoute(
-        path: '/speed-dial/:id',
         builder: (_, state) =>
-            ContactDetailsScreen(contactId: state.pathParameters['id']!),
+            ContactEditorScreen(contactId: state.pathParameters['id']!),
       ),
       GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
       GoRoute(
