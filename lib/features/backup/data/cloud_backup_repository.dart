@@ -76,6 +76,8 @@ class CloudBackup {
   }
 }
 
+typedef BackupStatus = ({DateTime? savedAt, int contacts, int photos});
+
 class CloudBackupRepository {
   CloudBackupRepository(this.db, String uid)
     : user = db.collection('users').doc(uid);
@@ -85,26 +87,36 @@ class CloudBackupRepository {
   CollectionReference<Map<String, dynamic>> get archive =>
       user.collection('backup');
 
-  Stream<Map<String, dynamic>?> watchStatus() =>
-      archive.doc('latest').snapshots().map((doc) => doc.data());
+  Stream<BackupStatus?> watchStatus() =>
+      archive.doc('latest').snapshots().map((doc) {
+        final data = doc.data();
+        if (data == null) return null;
+        return (
+          savedAt: (data['savedAt'] as Timestamp?)?.toDate(),
+          contacts: (data['order'] as List).length,
+          photos: data['photoCount'] as int,
+        );
+      });
 
-  Future<void> save(CloudBackup backup) async {
-    final previous = await archive.doc('latest').get(server);
-    final oldOrder = previous.data()?['order'] as List? ?? const [];
-    final batch = db.batch();
-    final keep = backup.order.toSet();
-    for (final id in oldOrder.cast<String>()) {
-      if (!keep.contains(id)) batch.delete(archive.doc('entry_$id'));
-    }
-    for (final contact in backup.contacts) {
-      batch.set(archive.doc('entry_${contact.id}'), writeContact(contact));
-    }
-    batch.set(archive.doc('latest'), {
-      ...backup.metadata,
-      'savedAt': FieldValue.serverTimestamp(),
-    });
-    await batch.commit();
-  }
+  Future<void> save(CloudBackup backup) =>
+      db.runTransaction<void>((transaction) async {
+        final previous = await transaction.get(archive.doc('latest'));
+        final oldOrder = previous.data()?['order'] as List? ?? const [];
+        final keep = backup.order.toSet();
+        for (final id in oldOrder.cast<String>()) {
+          if (!keep.contains(id)) transaction.delete(archive.doc('entry_$id'));
+        }
+        for (final contact in backup.contacts) {
+          transaction.set(
+            archive.doc('entry_${contact.id}'),
+            writeContact(contact),
+          );
+        }
+        transaction.set(archive.doc('latest'), {
+          ...backup.metadata,
+          'savedAt': FieldValue.serverTimestamp(),
+        });
+      });
 
   Future<CloudBackup> load() async {
     final snapshot = await archive.get(server);
