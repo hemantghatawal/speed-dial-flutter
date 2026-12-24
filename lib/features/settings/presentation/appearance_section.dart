@@ -48,7 +48,7 @@ class AppearanceSection extends ConsumerWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           child: ExcludeSemantics(
             child: IgnorePointer(
               child: _GridPreview(prefs: prefs, contacts: contacts),
@@ -231,8 +231,8 @@ class _GridPreview extends StatelessWidget {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       crossAxisCount: prefs.columns,
-      mainAxisSpacing: 8,
-      crossAxisSpacing: 8,
+      mainAxisSpacing: ContactCard.spacing(prefs),
+      crossAxisSpacing: ContactCard.spacing(prefs),
       childAspectRatio: ContactCard.aspectRatio(prefs),
       children: [
         for (final contact in (contacts.isEmpty ? _samples : contacts).take(

@@ -27,7 +27,7 @@ class HomeScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        toolbarHeight: 64,
+        toolbarHeight: 68,
         scrolledUnderElevation: 0,
         titleSpacing: 16,
         title: const FittedBox(
@@ -35,7 +35,7 @@ class HomeScreen extends ConsumerWidget {
           child: Text(
             'Shighra Sampark',
             style: TextStyle(
-              fontSize: 25,
+              fontSize: 23,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.8,
             ),
@@ -49,16 +49,10 @@ class HomeScreen extends ConsumerWidget {
           ),
           Padding(
             padding: const EdgeInsets.only(right: 12, left: 4),
-            child: Tooltip(
-              message: 'Add contact',
-              child: FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                ),
-                onPressed: () => context.push('/contacts/pick'),
-                icon: const Icon(Icons.add_rounded, size: 20),
-                label: const Text('Add'),
-              ),
+            child: IconButton.filled(
+              tooltip: 'Add contact',
+              icon: const Icon(Icons.add_rounded, size: 26),
+              onPressed: () => context.push('/contacts/pick'),
             ),
           ),
         ],
@@ -120,13 +114,13 @@ class HomeScreen extends ConsumerWidget {
         showContactActionsSheet(context, ref, contact);
 
     return SliverPadding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       sliver: SliverGrid(
         key: ValueKey(prefs.columns),
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: prefs.columns,
-          mainAxisSpacing: 8,
-          crossAxisSpacing: 8,
+          mainAxisSpacing: ContactCard.spacing(prefs),
+          crossAxisSpacing: ContactCard.spacing(prefs),
           childAspectRatio: ContactCard.aspectRatio(prefs),
         ),
         delegate: SliverChildBuilderDelegate((_, index) {

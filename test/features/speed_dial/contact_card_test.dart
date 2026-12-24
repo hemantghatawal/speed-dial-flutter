@@ -19,14 +19,64 @@ void main() {
     ],
   );
   for (final columns in [1, 2, 3]) {
+    testWidgets('Initials and labels stay separate in $columns columns', (
+      tester,
+    ) async {
+      final prefs = UserPreferences(columns: columns, showNumbers: true);
+      final width =
+          (320 - 32 - (columns - 1) * ContactCard.spacing(prefs)) / columns;
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [contactPhotosProvider.overrideWithValue({})],
+          child: MaterialApp(
+            home: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(1.5)),
+              child: Center(
+                child: SizedBox(
+                  width: width,
+                  height: width / ContactCard.aspectRatio(prefs),
+                  child: ContactCard(
+                    contact: const SpeedDialContact(
+                      id: 'test',
+                      displayName: 'Priya Krishnamurthy',
+                      preferredNumber: '1234567',
+                      phoneNumbers: [
+                        ContactPhone(
+                          label: 'Home',
+                          number: '1234567',
+                          normalized: '1234567',
+                        ),
+                      ],
+                    ),
+                    prefs: prefs,
+                    onTap: () {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final name = tester.getRect(find.text('Priya Krishnamurthy'));
+      expect(
+        tester.getRect(find.text('PK')).bottom,
+        lessThanOrEqualTo(name.top),
+      );
+      expect(
+        name.bottom,
+        lessThanOrEqualTo(tester.getRect(find.text('1234567')).top + 0.01),
+      );
+      expect(tester.takeException(), isNull);
+    });
     testWidgets(
       'Photo fills a $columns-column tile and the whole tile is tappable',
       (tester) async {
         final bytes = base64Decode(
           'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVQYV2NgAAIAAAUAAYoz1eIAAAAASUVORK5CYII=',
         );
-        final width = (360 - 24 - (columns - 1) * 8) / columns;
         final prefs = UserPreferences(columns: columns);
+        final width =
+            (360 - 32 - (columns - 1) * ContactCard.spacing(prefs)) / columns;
         var taps = 0;
         var holds = 0;
         await tester.pumpWidget(

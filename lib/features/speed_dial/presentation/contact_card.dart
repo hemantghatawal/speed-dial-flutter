@@ -24,6 +24,8 @@ class ContactCard extends ConsumerWidget {
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
 
+  static double spacing(UserPreferences prefs) => prefs.columns == 3 ? 8 : 12;
+
   static double aspectRatio(UserPreferences prefs) {
     return prefs.showNumbers && prefs.showNames ? 0.85 : 1.0;
   }
@@ -37,7 +39,7 @@ class ContactCard extends ConsumerWidget {
     final shape = switch (prefs.cardShape) {
       CardShape.square => const RoundedRectangleBorder(),
       CardShape.rounded => RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(compact ? 13 : 18),
+        borderRadius: BorderRadius.circular(compact ? 16 : 22),
       ),
       CardShape.circle => RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(40),
@@ -69,82 +71,24 @@ class ContactCard extends ConsumerWidget {
             else
               fallback,
             if (prefs.showNames || prefs.showNumbers) ...[
-              const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.transparent,
-                      Color(0x22000000),
-                      Color(0xcf000000),
-                    ],
-                    stops: [0.38, 0.58, 1],
+              if (hasPhoto)
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: const [
+                        Colors.transparent,
+                        Color(0x66000000),
+                        Color(0xDB000000),
+                      ],
+                      stops: prefs.showNames && prefs.showNumbers
+                          ? const [0.32, 0.66, 1]
+                          : const [0.48, 0.76, 1],
+                    ),
                   ),
                 ),
-              ),
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  6,
-                  4,
-                  rounded
-                      ? 18
-                      : compact
-                      ? 7
-                      : 11,
-                  rounded
-                      ? 14
-                      : compact
-                      ? 6
-                      : 9,
-                ),
-                child: Align(
-                  alignment: Alignment.bottomRight,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      if (prefs.showNumbers)
-                        Flexible(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              contact.preferredPhone.number,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                                height: 1.35,
-                              ),
-                            ),
-                          ),
-                        ),
-                      if (prefs.showNames)
-                        Flexible(
-                          child: Text(
-                            contact.shownName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.right,
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: switch (prefs.columns) {
-                                1 => 26,
-                                2 => 20,
-                                _ => 16,
-                              },
-                              height: 1.18,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -0.25,
-                              shadows: const [
-                                Shadow(blurRadius: 5, color: Colors.black54),
-                              ],
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
+              _ContactLabel(contact: contact, prefs: prefs, hasPhoto: hasPhoto),
             ],
             if (contact.isFavorite)
               Positioned(
@@ -182,11 +126,18 @@ class _Initials extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return ColoredBox(
-      color: initialsColor(ref, contact.id),
+    final base = initialsColor(ref, contact.id);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [base, Color.alphaBlend(const Color(0x42001122), base)],
+        ),
+      ),
       child: Align(
         alignment: prefs.showNames || prefs.showNumbers
-            ? const Alignment(0, -0.27)
+            ? Alignment(0, prefs.showNames && prefs.showNumbers ? -0.45 : -0.3)
             : Alignment.center,
         child: FractionallySizedBox(
           widthFactor: 0.46,
@@ -199,6 +150,107 @@ class _Initials extends ConsumerWidget {
                 color: Colors.white,
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ContactLabel extends StatelessWidget {
+  const _ContactLabel({
+    required this.contact,
+    required this.prefs,
+    required this.hasPhoto,
+  });
+  final SpeedDialContact contact;
+  final UserPreferences prefs;
+  final bool hasPhoto;
+
+  @override
+  Widget build(BuildContext context) {
+    final compact = prefs.columns == 3;
+    final rounded = prefs.cardShape == CardShape.circle;
+    return Align(
+      alignment: Alignment.bottomRight,
+      child: FractionallySizedBox(
+        heightFactor: prefs.showNames && prefs.showNumbers ? 0.44 : 0.34,
+        child: Padding(
+          padding: EdgeInsets.only(
+            left: 8,
+            right: rounded
+                ? 18
+                : compact
+                ? 8
+                : 12,
+            bottom: rounded
+                ? 13
+                : compact
+                ? 7
+                : 10,
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.end,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              if (prefs.showNames)
+                Flexible(
+                  flex: 3,
+                  child: LayoutBuilder(
+                    builder: (context, bounds) => Align(
+                      alignment: Alignment.bottomRight,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: bounds.maxWidth * 1.12,
+                          ),
+                          child: Text(
+                            contact.shownName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.right,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: switch (prefs.columns) {
+                                1 => 26,
+                                2 => 19,
+                                _ => 16,
+                              },
+                              height: 1.18,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: -0.2,
+                              shadows: hasPhoto
+                                  ? const [
+                                      Shadow(
+                                        blurRadius: 4,
+                                        color: Colors.black54,
+                                      ),
+                                    ]
+                                  : null,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              if (prefs.showNumbers)
+                Flexible(
+                  flex: 2,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      contact.preferredPhone.number,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 13,
+                        height: 1.35,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
       ),
