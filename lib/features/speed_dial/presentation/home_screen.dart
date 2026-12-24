@@ -25,26 +25,21 @@ class HomeScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        toolbarHeight: 66,
+        toolbarHeight: 64,
+        scrolledUnderElevation: 0,
+        titleSpacing: 16,
         title: const FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
             'Speed Dial',
             style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -1,
+              fontSize: 25,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.8,
             ),
           ),
         ),
-
         actions: [
-          if ((contacts.value?.length ?? 0) > 1)
-            IconButton(
-              tooltip: 'Reorder',
-              icon: const Icon(Icons.swap_vert_rounded),
-              onPressed: () => context.push('/speed-dial/reorder'),
-            ),
           IconButton(
             tooltip: 'Appearance',
             icon: const Icon(Icons.palette_outlined),
@@ -57,18 +52,16 @@ class HomeScreen extends ConsumerWidget {
           ),
           Padding(
             padding: const EdgeInsets.only(right: 12, left: 4),
-            child: IconButton.filled(
-              tooltip: 'Add contact',
-              style: IconButton.styleFrom(
-                backgroundColor: const Color(0xff00785c),
-                foregroundColor: Colors.white,
+            child: Tooltip(
+              message: 'Add contact',
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                ),
+                onPressed: () => context.push('/contacts/pick'),
+                icon: const Icon(Icons.add_rounded, size: 20),
+                label: const Text('Add'),
               ),
-              icon: const Icon(
-                Icons.add_rounded,
-                size: 26,
-                color: Colors.white,
-              ),
-              onPressed: () => context.push('/contacts/pick'),
             ),
           ),
         ],
@@ -143,14 +136,14 @@ class HomeScreen extends ConsumerWidget {
     }
 
     return SliverPadding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       sliver: SliverGrid(
         key: ValueKey('grid-${prefs.columns}-${prefs.cardSize.name}'),
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: prefs.columns,
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: _aspectRatio(prefs),
+          mainAxisSpacing: 8,
+          crossAxisSpacing: 8,
+          childAspectRatio: ContactCard.aspectRatio(prefs),
         ),
         delegate: SliverChildBuilderDelegate(
           (context, index) => ContactCard(
@@ -165,17 +158,6 @@ class HomeScreen extends ConsumerWidget {
       ),
     );
   }
-
-  double _aspectRatio(UserPreferences prefs) {
-    var ratio = switch (prefs.cardSize) {
-      CardSize.compact => 1.12,
-      CardSize.regular => 0.97,
-      CardSize.large => 0.85,
-    };
-    if (prefs.showNames) ratio -= 0.08;
-    if (prefs.showNumbers) ratio -= 0.08;
-    return ratio;
-  }
 }
 
 class _OfflineBanner extends StatelessWidget {
@@ -186,7 +168,7 @@ class _OfflineBanner extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Container(
       color: scheme.tertiaryContainer,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       child: Row(
         children: [
           Icon(Icons.cloud_off, size: 18, color: scheme.onTertiaryContainer),

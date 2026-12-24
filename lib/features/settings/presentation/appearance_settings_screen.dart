@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:speed_dial/features/speed_dial/application/speed_dial_providers.dart';
 
 import 'package:speed_dial/app/theme/app_theme.dart';
 import 'package:speed_dial/features/settings/application/preferences_providers.dart';
@@ -15,6 +17,8 @@ class AppearanceSettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final prefs = ref.watch(preferencesProvider);
+    final contacts =
+        ref.watch(orderedContactsProvider).value ?? const <SpeedDialContact>[];
     final notifier = ref.read(preferencesProvider.notifier);
     final theme = Theme.of(context);
 
@@ -23,6 +27,13 @@ class AppearanceSettingsScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.only(bottom: 32),
         children: [
+          if (contacts.length > 1)
+            ListTile(
+              leading: const Icon(Icons.swap_vert_rounded),
+              title: const Text('Reorder contacts'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/speed-dial/reorder'),
+            ),
           _section(context, 'Theme'),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -139,14 +150,14 @@ class AppearanceSettingsScreen extends ConsumerWidget {
             ),
             _enumTile<AvatarSize>(
               context,
-              'Picture size',
+              'Initials size',
               prefs.avatarSize,
               AvatarSize.values,
               (v) => notifier.update((p) => p.copyWith(avatarSize: v)),
             ),
             _enumTile<CardBackground>(
               context,
-              'Card background',
+              'Background without a photo',
               prefs.cardBackground,
               CardBackground.values,
               (v) => notifier.update((p) => p.copyWith(cardBackground: v)),
@@ -166,7 +177,7 @@ class AppearanceSettingsScreen extends ConsumerWidget {
           _section(context, 'Preview'),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: _GridPreview(prefs: prefs),
+            child: _GridPreview(prefs: prefs, contacts: contacts),
           ),
         ],
       ),
@@ -251,9 +262,10 @@ class _AccentDot extends StatelessWidget {
   }
 }
 
-/// Live preview using sample contacts, rendered with the real ContactCard.
+/// Show the same contacts and proportions as the grid without enabling calls.
 class _GridPreview extends StatelessWidget {
-  const _GridPreview({required this.prefs});
+  const _GridPreview({required this.prefs, required this.contacts});
+  final List<SpeedDialContact> contacts;
 
   final UserPreferences prefs;
 
@@ -280,11 +292,13 @@ class _GridPreview extends StatelessWidget {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       crossAxisCount: prefs.columns,
-      mainAxisSpacing: 12,
-      crossAxisSpacing: 12,
-      childAspectRatio: 1.0,
+      mainAxisSpacing: 8,
+      crossAxisSpacing: 8,
+      childAspectRatio: ContactCard.aspectRatio(prefs),
       children: [
-        for (final contact in _samples.take(prefs.columns * 2))
+        for (final contact in (contacts.isEmpty ? _samples : contacts).take(
+          prefs.columns * 2,
+        ))
           ContactCard(
             contact: contact,
             prefs: prefs,

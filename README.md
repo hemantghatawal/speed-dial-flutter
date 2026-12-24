@@ -37,7 +37,7 @@ release signing before distribution. Defer new features until these checks pass.
   grid and settings after confirmation and leaves the phone address book intact.
 - **App shortcuts:** long-press the launcher icon for your top 4 contacts.
 - The Speed Dial header opens Appearance and Settings directly. Reorder
-  contacts with the arrows in the header.
+  contacts from Appearance → Reorder contacts.
 
 ## Android builds
 
