@@ -1,4 +1,3 @@
-import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 
 /// One phone number belonging to a speed dial contact.
@@ -142,7 +141,7 @@ class SpeedDialContact {
 
   static DateTime? _toDate(Object? value) {
     // Firestore returns Timestamp (duck-typed through toDate() to keep
-    // cloud_firestore out of the domain layer); JSON backups use ISO-8601.
+    // cloud_firestore out of the domain layer).
     if (value == null) return null;
     if (value is DateTime) return value;
     if (value is String) return DateTime.tryParse(value);

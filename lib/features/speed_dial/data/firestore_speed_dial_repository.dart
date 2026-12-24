@@ -13,7 +13,7 @@ SpeedDialContact readContact(String id, Map<String, dynamic> data) {
 Map<String, dynamic> writeContact(SpeedDialContact contact) => {
   ...contact.toMap(),
   if (contact.restoredPhoto case final bytes?) 'photo': Blob(bytes),
-  if (contact.createdAt case final created?) 'createdAt': created,
+  'createdAt': ?contact.createdAt,
 };
 
 class FirestoreSpeedDialRepository implements SpeedDialRepository {
@@ -53,31 +53,6 @@ class FirestoreSpeedDialRepository implements SpeedDialRepository {
   @override
   Future<void> delete(String uid, String contactId) =>
       _collection(uid).doc(contactId).delete();
-
-  @override
-  Future<void> importContacts(
-    String uid,
-    List<SpeedDialContact> contacts, {
-    required bool replace,
-  }) async {
-    final collection = _collection(uid);
-    final batch = _firestore.batch();
-    if (replace) {
-      final existing = await collection.get();
-      final keep = contacts.map((c) => c.id).toSet();
-      for (final doc in existing.docs) {
-        if (!keep.contains(doc.id)) batch.delete(doc.reference);
-      }
-    }
-    for (final contact in contacts) {
-      batch.set(
-        collection.doc(contact.id),
-        contact.toMap()..['updatedAt'] = FieldValue.serverTimestamp(),
-        SetOptions(merge: true),
-      );
-    }
-    await batch.commit();
-  }
 }
 
 class FirestoreOrderingRepository implements OrderingRepository {

@@ -11,16 +11,6 @@ abstract interface class SpeedDialRepository {
   Future<void> upsert(String uid, SpeedDialContact contact);
 
   Future<void> delete(String uid, String contactId);
-
-  /// Batch-restores entries from a user-supplied backup file. This is the
-  /// only multi-contact write and it exclusively accepts previously exported
-  /// speed dial entries — never device contacts. [replace] first removes
-  /// entries not present in [contacts].
-  Future<void> importContacts(
-    String uid,
-    List<SpeedDialContact> contacts, {
-    required bool replace,
-  });
 }
 
 /// Persistence for the grid order — a single array so any reorder is one
