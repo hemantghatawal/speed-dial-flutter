@@ -1,11 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' show ThemeMode;
 
-enum CardShape { rounded, circle, squircle }
+enum CardShape { rounded, circle, square }
 
 enum AvatarSize { small, medium, large }
-
-enum CardBackground { solid, tinted }
 
 /// All synced user preferences. Persisted twice: as JSON in SharedPreferences
 /// (instant boot, no theme flash) and as a merge-written Firestore document
@@ -18,7 +16,6 @@ class UserPreferences {
     this.columns = 3,
     this.cardShape = CardShape.rounded,
     this.avatarSize = AvatarSize.large,
-    this.cardBackground = CardBackground.tinted,
     this.showNames = true,
     this.showNumbers = false,
   });
@@ -29,7 +26,6 @@ class UserPreferences {
   final int columns; // 1–3
   final CardShape cardShape;
   final AvatarSize avatarSize;
-  final CardBackground cardBackground;
   final bool showNames;
   final bool showNumbers;
 
@@ -42,7 +38,6 @@ class UserPreferences {
     int? columns,
     CardShape? cardShape,
     AvatarSize? avatarSize,
-    CardBackground? cardBackground,
     bool? showNames,
     bool? showNumbers,
   }) {
@@ -53,7 +48,6 @@ class UserPreferences {
       columns: (columns ?? this.columns).clamp(minColumns, maxColumns),
       cardShape: cardShape ?? this.cardShape,
       avatarSize: avatarSize ?? this.avatarSize,
-      cardBackground: cardBackground ?? this.cardBackground,
       showNames: showNames ?? this.showNames,
       showNumbers: showNumbers ?? this.showNumbers,
     );
@@ -65,7 +59,6 @@ class UserPreferences {
       'columns': columns,
       'cardShape': cardShape.name,
       'avatarSize': avatarSize.name,
-      'cardBackground': cardBackground.name,
       'showNames': showNames,
       'showNumbers': showNumbers,
     },
@@ -90,9 +83,6 @@ class UserPreferences {
       avatarSize:
           _enumByName(AvatarSize.values, grid['avatarSize']) ??
           defaults.avatarSize,
-      cardBackground:
-          _enumByName(CardBackground.values, grid['cardBackground']) ??
-          defaults.cardBackground,
       showNames: (grid['showNames'] as bool?) ?? defaults.showNames,
       showNumbers: (grid['showNumbers'] as bool?) ?? defaults.showNumbers,
     );
@@ -114,7 +104,6 @@ class UserPreferences {
       other.columns == columns &&
       other.cardShape == cardShape &&
       other.avatarSize == avatarSize &&
-      other.cardBackground == cardBackground &&
       other.showNames == showNames &&
       other.showNumbers == showNumbers;
 
@@ -125,7 +114,6 @@ class UserPreferences {
     columns,
     cardShape,
     avatarSize,
-    cardBackground,
     showNames,
     showNumbers,
   );

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:speed_dial/core/widgets/contact_avatar.dart';
+import 'package:speed_dial/features/speed_dial/presentation/contact_colors.dart';
 
 import 'package:speed_dial/features/speed_dial/presentation/speed_dial_avatar.dart';
 import 'package:speed_dial/features/settings/domain/user_preferences.dart';
@@ -33,16 +34,15 @@ class ContactCard extends ConsumerWidget {
     final hasPhoto = bytes != null && bytes.isNotEmpty;
     final compact = prefs.columns == 3;
     final rounded = prefs.cardShape == CardShape.circle;
-    final radius = BorderRadius.circular(
-      rounded
-          ? 40
-          : compact
-          ? 13
-          : 18,
-    );
-    final shape = prefs.cardShape == CardShape.squircle
-        ? ContinuousRectangleBorder(borderRadius: BorderRadius.circular(38))
-        : RoundedRectangleBorder(borderRadius: radius);
+    final shape = switch (prefs.cardShape) {
+      CardShape.square => const RoundedRectangleBorder(),
+      CardShape.rounded => RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(compact ? 13 : 18),
+      ),
+      CardShape.circle => RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(40),
+      ),
+    };
     final fallback = _Initials(contact: contact, prefs: prefs);
 
     return Semantics(
@@ -175,25 +175,15 @@ class ContactCard extends ConsumerWidget {
   }
 }
 
-class _Initials extends StatelessWidget {
+class _Initials extends ConsumerWidget {
   const _Initials({required this.contact, required this.prefs});
   final SpeedDialContact contact;
   final UserPreferences prefs;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    const colors = [
-      Color(0xff24685f),
-      Color(0xff59558c),
-      Color(0xff904c47),
-      Color(0xff335d81),
-      Color(0xff876134),
-    ];
-    final tint = colors[contact.id.hashCode % colors.length];
-    final solid = prefs.cardBackground == CardBackground.solid;
+  Widget build(BuildContext context, WidgetRef ref) {
     return ColoredBox(
-      color: solid ? scheme.primary : tint,
+      color: initialsColor(ref, contact.id),
       child: Align(
         alignment: prefs.showNames || prefs.showNumbers
             ? const Alignment(0, -0.27)
@@ -210,7 +200,7 @@ class _Initials extends StatelessWidget {
               ContactAvatar.initials(contact.shownName),
               style: TextStyle(
                 fontWeight: FontWeight.w600,
-                color: solid ? scheme.onPrimary : Colors.white,
+                color: Colors.white,
               ),
             ),
           ),

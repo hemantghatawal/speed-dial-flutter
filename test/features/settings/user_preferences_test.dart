@@ -17,9 +17,8 @@ void main() {
       themeMode: ThemeMode.dark,
       accentColor: 0xFF00897B,
       columns: 1,
-      cardShape: CardShape.squircle,
+      cardShape: CardShape.square,
       avatarSize: AvatarSize.small,
-      cardBackground: CardBackground.solid,
       showNames: false,
       showNumbers: true,
     );

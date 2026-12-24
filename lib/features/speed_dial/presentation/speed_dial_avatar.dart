@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:speed_dial/core/widgets/contact_avatar.dart';
+import 'package:speed_dial/features/speed_dial/presentation/contact_colors.dart';
 import 'package:speed_dial/features/contacts/application/contact_photos.dart';
 import 'package:speed_dial/features/speed_dial/domain/speed_dial_contact.dart';
 
@@ -28,6 +29,7 @@ class SpeedDialAvatar extends ConsumerWidget {
     return ContactAvatar(
       displayName: contact.shownName,
       radius: radius,
+      initialsBackground: initialsColor(ref, contact.id),
       photo: contactPortrait(ref, contact),
     );
   }

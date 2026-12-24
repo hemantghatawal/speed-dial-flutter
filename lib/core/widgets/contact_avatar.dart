@@ -9,12 +9,14 @@ class ContactAvatar extends StatelessWidget {
     super.key,
     required this.displayName,
     this.photo,
+    this.initialsBackground,
     this.radius = 28,
   });
 
   final String displayName;
   final Uint8List? photo;
   final double radius;
+  final Color? initialsBackground;
 
   @override
   Widget build(BuildContext context) {
@@ -31,13 +33,13 @@ class ContactAvatar extends StatelessWidget {
     ).toColor();
     return CircleAvatar(
       radius: radius,
-      backgroundColor: bg,
+      backgroundColor: initialsBackground ?? bg,
       child: Text(
         initials(displayName),
         style: TextStyle(
           fontSize: radius * 0.7,
           fontWeight: FontWeight.w600,
-          color: scheme.onSurface,
+          color: initialsBackground == null ? scheme.onSurface : Colors.white,
         ),
       ),
     );
