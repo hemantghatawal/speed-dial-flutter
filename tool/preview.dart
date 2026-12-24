@@ -20,7 +20,6 @@ import 'package:speed_dial/features/contacts/domain/device_contact.dart';
 import 'package:speed_dial/features/settings/application/preferences_providers.dart';
 import 'package:speed_dial/features/settings/data/preferences_repository.dart';
 import 'package:speed_dial/features/speed_dial/application/speed_dial_providers.dart';
-import 'package:speed_dial/features/speed_dial/domain/contact_label.dart';
 import 'package:speed_dial/features/speed_dial/domain/speed_dial_contact.dart';
 import 'package:speed_dial/features/widgets_platform/application/quick_actions_service.dart';
 
@@ -70,13 +69,6 @@ Future<void> main() async {
         phoneNumbers: [
           ContactPhone(label: 'Mobile', number: number, normalized: number),
         ],
-        labels: {
-          i < 3 || i == 8
-              ? ContactLabel.family
-              : i >= 9
-              ? ContactLabel.work
-              : ContactLabel.friends,
-        },
         isFavorite: i < 2 || i == 4,
       ),
     );

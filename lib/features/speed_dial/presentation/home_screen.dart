@@ -9,49 +9,42 @@ import 'package:speed_dial/features/calling/presentation/call_helpers.dart';
 import 'package:speed_dial/features/settings/application/preferences_providers.dart';
 import 'package:speed_dial/features/settings/domain/user_preferences.dart';
 import 'package:speed_dial/features/speed_dial/application/speed_dial_providers.dart';
-import 'package:speed_dial/features/speed_dial/domain/contact_label.dart';
 import 'package:speed_dial/features/speed_dial/domain/speed_dial_contact.dart';
 import 'package:speed_dial/features/speed_dial/presentation/contact_actions_sheet.dart';
 import 'package:speed_dial/features/speed_dial/presentation/contact_card.dart';
 import 'package:speed_dial/features/sync/application/connectivity_provider.dart';
-import 'package:speed_dial/features/speed_dial/presentation/contact_label_style.dart';
 
-class HomeScreen extends ConsumerStatefulWidget {
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
-  ConsumerState<HomeScreen> createState() => _HomeScreenState();
-}
-
-class _HomeScreenState extends ConsumerState<HomeScreen> {
-  final _searchController = TextEditingController();
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final prefs = ref.watch(preferencesProvider);
-    final contacts = ref.watch(visibleContactsProvider);
-    final filter = ref.watch(searchFilterProvider);
+    final contacts = ref.watch(orderedContactsProvider);
     final offline = ref.watch(isOfflineProvider).value ?? false;
 
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 66,
-        title: const Text(
-          'Speed Dial',
-          style: TextStyle(
-            fontSize: 28,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -1,
+        title: const FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            'Speed Dial',
+            style: TextStyle(
+              fontSize: 28,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -1,
+            ),
           ),
         ),
 
         actions: [
+          if ((contacts.value?.length ?? 0) > 1)
+            IconButton(
+              tooltip: 'Reorder',
+              icon: const Icon(Icons.swap_vert_rounded),
+              onPressed: () => context.push('/speed-dial/reorder'),
+            ),
           IconButton(
             tooltip: 'Appearance',
             icon: const Icon(Icons.palette_outlined),
@@ -91,8 +84,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             if (offline) const SliverToBoxAdapter(child: _OfflineBanner()),
-            SliverToBoxAdapter(child: _buildSearchBar(context)),
-            SliverToBoxAdapter(child: _buildFilterChips(filter)),
             contacts.when(
               loading: () => const SliverFillRemaining(
                 child: Center(child: CircularProgressIndicator()),
@@ -103,7 +94,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   onRetry: () => ref.invalidate(speedDialContactsProvider),
                 ),
               ),
-              data: (list) => _buildContacts(list, prefs, filter),
+              data: (list) => _buildContacts(context, ref, list, prefs),
             ),
             const SliverSafeArea(
               top: false,
@@ -115,114 +106,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildSearchBar(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-      child: SearchBar(
-        controller: _searchController,
-        hintText: 'Search contacts',
-        constraints: const BoxConstraints(minHeight: 48),
-        padding: const WidgetStatePropertyAll(
-          EdgeInsets.symmetric(horizontal: 16),
-        ),
-        backgroundColor: WidgetStatePropertyAll(
-          Theme.of(context).colorScheme.surfaceContainer,
-        ),
-        leading: const Icon(Icons.search),
-        elevation: const WidgetStatePropertyAll(0),
-        trailing: [
-          if (_searchController.text.isNotEmpty)
-            IconButton(
-              icon: const Icon(Icons.close),
-              onPressed: () {
-                _searchController.clear();
-                ref.read(searchFilterProvider.notifier).setQuery('');
-              },
-            )
-          else
-            IconButton(
-              tooltip: 'Reorder',
-              icon: const Icon(Icons.swap_vert_rounded),
-              onPressed: () => context.push('/speed-dial/reorder'),
-            ),
-        ],
-        onChanged: (value) =>
-            ref.read(searchFilterProvider.notifier).setQuery(value),
-        onTapOutside: (_) => FocusScope.of(context).unfocus(),
-      ),
-    );
-  }
-
-  Widget _buildFilterChips(SearchFilterState filter) {
-    final scheme = Theme.of(context).colorScheme;
-    return ChipTheme(
-      data: ChipTheme.of(context).copyWith(
-        shape: const StadiumBorder(),
-        side: BorderSide.none,
-        showCheckmark: false,
-        selectedColor: scheme.primaryContainer,
-        backgroundColor: scheme.surfaceContainer,
-      ),
-      child: SizedBox(
-        height: 54,
-        child: ListView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-          children: [
-            FilterChip(
-              label: const Text('All'),
-              selected: !filter.favoritesOnly && filter.labels.isEmpty,
-              onSelected: (_) =>
-                  ref.read(searchFilterProvider.notifier).clearCategories(),
-            ),
-            const SizedBox(width: 8),
-            FilterChip(
-              label: const Text('Favorites'),
-              avatar: const Icon(Icons.star_rounded, size: 18),
-              selected: filter.favoritesOnly,
-              onSelected: (_) =>
-                  ref.read(searchFilterProvider.notifier).toggleFavoritesOnly(),
-            ),
-            const SizedBox(width: 8),
-            for (final label in ContactLabel.values) ...[
-              FilterChip(
-                label: Text(label.displayName),
-                avatar: Icon(label.icon, size: 18),
-                selected: filter.labels.contains(label),
-                onSelected: (_) =>
-                    ref.read(searchFilterProvider.notifier).toggleLabel(label),
-              ),
-              const SizedBox(width: 8),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _buildContacts(
+    BuildContext context,
+    WidgetRef ref,
     List<SpeedDialContact> list,
     UserPreferences prefs,
-    SearchFilterState filter,
   ) {
     if (list.isEmpty) {
       return SliverFillRemaining(
         hasScrollBody: false,
-        child: filter.isActive
-            ? EmptyState(
-                icon: Icons.search_off,
-                title: 'No matches',
-                message: 'No contacts match your search or filters.',
-                actionLabel: null,
-              )
-            : EmptyState(
-                icon: Icons.dialpad_rounded,
-                title: 'Your Speed Dial is empty',
-                message:
-                    'Add the people you call most and reach them in one tap.',
-                actionLabel: 'Add contact',
-                onAction: () => context.push('/contacts/pick'),
-              ),
+        child: EmptyState(
+          icon: Icons.dialpad_rounded,
+          title: 'Your Speed Dial is empty',
+          message: 'Add the people you call most and reach them in one tap.',
+          actionLabel: 'Add contact',
+          onAction: () => context.push('/contacts/pick'),
+        ),
       );
     }
 

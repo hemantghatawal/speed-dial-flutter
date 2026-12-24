@@ -7,7 +7,6 @@ import 'package:speed_dial/core/widgets/empty_state.dart';
 import 'package:speed_dial/features/calling/presentation/call_helpers.dart';
 import 'package:speed_dial/features/speed_dial/application/speed_dial_providers.dart';
 import 'package:speed_dial/features/speed_dial/presentation/contact_actions_sheet.dart';
-import 'package:speed_dial/features/speed_dial/presentation/contact_label_style.dart';
 
 class ContactDetailsScreen extends ConsumerWidget {
   const ContactDetailsScreen({super.key, required this.contactId});
@@ -68,22 +67,6 @@ class ContactDetailsScreen extends ConsumerWidget {
                 ),
               ),
             ),
-          if (contact.labels.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 8,
-              children: [
-                for (final label in contact.labels)
-                  Chip(
-                    avatar: Icon(label.icon, size: 18, color: label.color),
-                    label: Text(label.displayName),
-                    side: BorderSide.none,
-                    backgroundColor: label.color.withValues(alpha: 0.15),
-                  ),
-              ],
-            ),
-          ],
           const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,

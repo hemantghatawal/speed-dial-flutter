@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:speed_dial/features/speed_dial/presentation/speed_dial_avatar.dart';
 import 'package:speed_dial/features/settings/domain/user_preferences.dart';
 import 'package:speed_dial/features/speed_dial/domain/speed_dial_contact.dart';
-import 'package:speed_dial/features/speed_dial/presentation/contact_label_style.dart';
 
 /// One speed dial tile. Rendering is driven entirely by [UserPreferences]
 /// so the appearance settings preview and the home grid stay identical.
@@ -156,11 +155,6 @@ class ContactCard extends StatelessWidget {
           scheme.primary.withValues(alpha: 0.035),
           scheme.surfaceContainerLowest,
         );
-      case CardBackground.labelColor:
-        final label = contact.labels.firstOrNull;
-        return label == null
-            ? scheme.surfaceContainerHigh
-            : label.color.withValues(alpha: 0.18);
     }
   }
 }

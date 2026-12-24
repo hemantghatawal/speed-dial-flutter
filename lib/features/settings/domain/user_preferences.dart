@@ -9,7 +9,7 @@ enum CardSize { compact, regular, large }
 
 enum AvatarSize { small, medium, large }
 
-enum CardBackground { solid, tinted, labelColor }
+enum CardBackground { solid, tinted }
 
 /// All synced user preferences. Persisted twice: as JSON in SharedPreferences
 /// (instant boot, no theme flash) and as a merge-written Firestore document

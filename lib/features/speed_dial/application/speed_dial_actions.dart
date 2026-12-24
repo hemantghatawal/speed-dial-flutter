@@ -82,7 +82,6 @@ class SpeedDialActions {
     nickname: draft.nickname,
     phoneNumbers: draft.phoneNumbers,
     preferredNumber: draft.preferredNumber,
-    labels: draft.labels,
     notes: draft.notes,
     isFavorite: draft.isFavorite,
   );

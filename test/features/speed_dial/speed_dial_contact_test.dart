@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:speed_dial/features/speed_dial/domain/contact_label.dart';
 import 'package:speed_dial/features/speed_dial/domain/speed_dial_contact.dart';
 
 void main() {
@@ -9,11 +8,14 @@ void main() {
     displayName: 'Amit Sharma',
     nickname: 'Bhai',
     phoneNumbers: const [
-      ContactPhone(label: 'mobile', number: '+91 98765', normalized: '+9198765'),
+      ContactPhone(
+        label: 'mobile',
+        number: '+91 98765',
+        normalized: '+9198765',
+      ),
       ContactPhone(label: 'home', number: '011-234', normalized: '011234'),
     ],
     preferredNumber: '011234',
-    labels: const {ContactLabel.family, ContactLabel.emergency},
     notes: 'Call on Sundays',
     isFavorite: true,
   );
@@ -25,7 +27,6 @@ void main() {
     expect(restored.phoneNumbers, hasLength(2));
     expect(restored.preferredNumber, '011234');
     expect(restored.preferredPhone.label, 'home');
-    expect(restored.labels, {ContactLabel.family, ContactLabel.emergency});
     expect(restored.notes, 'Call on Sundays');
     expect(restored.isFavorite, isTrue);
   });
@@ -46,7 +47,6 @@ void main() {
       'labels': ['family', 'no-such-label'],
     });
     expect(restored.phoneNumbers, hasLength(1));
-    expect(restored.labels, {ContactLabel.family});
     // Missing preferredNumber falls back to the first phone.
     expect(restored.preferredNumber, '1');
   });

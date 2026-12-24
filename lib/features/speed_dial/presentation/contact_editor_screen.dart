@@ -6,11 +6,9 @@ import 'package:speed_dial/features/speed_dial/presentation/speed_dial_avatar.da
 import 'package:speed_dial/core/widgets/error_view.dart';
 import 'package:speed_dial/features/speed_dial/application/speed_dial_actions.dart';
 import 'package:speed_dial/features/speed_dial/application/speed_dial_providers.dart';
-import 'package:speed_dial/features/speed_dial/domain/contact_label.dart';
 import 'package:speed_dial/features/speed_dial/domain/speed_dial_contact.dart';
-import 'package:speed_dial/features/speed_dial/presentation/contact_label_style.dart';
 
-/// Creates or edits a speed dial entry: preferred number, nickname, labels,
+/// Creates or edits a speed dial entry: preferred number, nickname,
 /// notes, favorite. [draft] (with empty id) = create mode; [contactId] = edit.
 class ContactEditorScreen extends ConsumerStatefulWidget {
   const ContactEditorScreen({super.key, this.draft, this.contactId})
@@ -107,27 +105,6 @@ class _ContactEditorScreenState extends ConsumerState<ContactEditorScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          Text('Labels', style: Theme.of(context).textTheme.titleSmall),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final label in ContactLabel.values)
-                FilterChip(
-                  label: Text(label.displayName),
-                  avatar: Icon(label.icon, size: 18),
-                  selected: contact.labels.contains(label),
-                  onSelected: (_) {
-                    final labels = {...contact.labels};
-                    labels.contains(label)
-                        ? labels.remove(label)
-                        : labels.add(label);
-                    setState(() => _contact = contact.copyWith(labels: labels));
-                  },
-                ),
-            ],
-          ),
-          const SizedBox(height: 16),
           TextField(
             controller: _notes,
             maxLines: 3,
@@ -161,7 +138,6 @@ class _ContactEditorScreenState extends ConsumerState<ContactEditorScreen> {
       phoneNumbers: contact.phoneNumbers,
       preferredNumber: contact.preferredNumber,
       nickname: nickname.isEmpty ? null : nickname,
-      labels: contact.labels,
       notes: notes.isEmpty ? null : notes,
       isFavorite: contact.isFavorite,
     );

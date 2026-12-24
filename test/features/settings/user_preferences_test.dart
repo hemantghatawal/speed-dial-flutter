@@ -22,7 +22,7 @@ void main() {
       cardShape: CardShape.squircle,
       cardSize: CardSize.large,
       avatarSize: AvatarSize.small,
-      cardBackground: CardBackground.labelColor,
+      cardBackground: CardBackground.solid,
       showNames: false,
       showNumbers: true,
     );

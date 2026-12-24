@@ -1,7 +1,5 @@
 import 'package:flutter/foundation.dart';
 
-import 'package:speed_dial/features/speed_dial/domain/contact_label.dart';
-
 /// One phone number belonging to a speed dial contact.
 @immutable
 class ContactPhone {
@@ -52,7 +50,6 @@ class SpeedDialContact {
     required this.phoneNumbers,
     required this.preferredNumber,
     this.nickname,
-    this.labels = const {},
     this.notes,
     this.isFavorite = false,
     this.createdAt,
@@ -70,7 +67,6 @@ class SpeedDialContact {
   /// [phoneNumbers]' normalized values.
   final String preferredNumber;
 
-  final Set<ContactLabel> labels;
   final String? notes;
   final bool isFavorite;
   final DateTime? createdAt;
@@ -91,7 +87,6 @@ class SpeedDialContact {
     String? nickname,
     List<ContactPhone>? phoneNumbers,
     String? preferredNumber,
-    Set<ContactLabel>? labels,
     String? notes,
     bool? isFavorite,
   }) {
@@ -101,7 +96,6 @@ class SpeedDialContact {
       nickname: nickname ?? this.nickname,
       phoneNumbers: phoneNumbers ?? this.phoneNumbers,
       preferredNumber: preferredNumber ?? this.preferredNumber,
-      labels: labels ?? this.labels,
       notes: notes ?? this.notes,
       isFavorite: isFavorite ?? this.isFavorite,
       createdAt: createdAt,
@@ -116,7 +110,6 @@ class SpeedDialContact {
     'nickname': nickname,
     'phoneNumbers': phoneNumbers.map((p) => p.toMap()).toList(),
     'preferredNumber': preferredNumber,
-    'labels': labels.map((l) => l.id).toList(),
     'notes': notes,
     'isFavorite': isFavorite,
   };
@@ -135,11 +128,6 @@ class SpeedDialContact {
       preferredNumber:
           (map['preferredNumber'] as String?) ??
           (phones.isNotEmpty ? phones.first.normalized : ''),
-      labels: ((map['labels'] as List?) ?? const [])
-          .whereType<String>()
-          .map(ContactLabel.fromId)
-          .whereType<ContactLabel>()
-          .toSet(),
       notes: map['notes'] as String?,
       isFavorite: (map['isFavorite'] as bool?) ?? false,
       createdAt: _toDate(map['createdAt']),
