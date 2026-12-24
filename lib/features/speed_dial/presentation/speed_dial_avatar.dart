@@ -11,7 +11,7 @@ Uint8List? contactPortrait(WidgetRef ref, SpeedDialContact contact) {
   final photo = ref.watch(
     contactPhotosProvider.select((photos) => photos[contact.preferredNumber]),
   );
-  return photo ?? contact.restoredPhoto;
+  return contact.portrait(photo);
 }
 
 class SpeedDialAvatar extends ConsumerWidget {

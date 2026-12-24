@@ -7,12 +7,17 @@ import 'package:speed_dial/features/speed_dial/domain/speed_dial_repository.dart
 SpeedDialContact readContact(String id, Map<String, dynamic> data) {
   final contact = SpeedDialContact.fromMap(id, data);
   final photo = data['photo'];
-  return photo is Blob ? contact.copyWith(restoredPhoto: photo.bytes) : contact;
+  final custom = data['customPhoto'];
+  return contact.copyWith(
+    restoredPhoto: photo is Blob ? photo.bytes : null,
+    customPhoto: () => custom is Blob ? custom.bytes : null,
+  );
 }
 
 Map<String, dynamic> writeContact(SpeedDialContact contact) => {
   ...contact.toMap(),
   if (contact.restoredPhoto case final bytes?) 'photo': Blob(bytes),
+  if (contact.customPhoto case final bytes?) 'customPhoto': Blob(bytes),
   'createdAt': ?contact.createdAt,
 };
 
@@ -45,6 +50,8 @@ class FirestoreSpeedDialRepository implements SpeedDialRepository {
     final doc = _collection(uid).doc(contact.id);
     final data = writeContact(contact)
       ..['updatedAt'] = FieldValue.serverTimestamp();
+    // Merge writes otherwise leave a removed portrait in the cloud.
+    if (contact.customPhoto == null) data['customPhoto'] = FieldValue.delete();
     // `createdAt` only on first write; merge keeps it intact afterwards.
     data.putIfAbsent('createdAt', FieldValue.serverTimestamp);
     await doc.set(data, SetOptions(merge: true));

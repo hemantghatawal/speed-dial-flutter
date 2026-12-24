@@ -18,6 +18,25 @@ void main() {
   );
   const prefs = UserPreferences(columns: 2, showNumbers: true);
   final photo = Uint8List.fromList([1, 2, 3, 4]);
+  test('custom portrait wins, survives restore and can be removed', () async {
+    final db = FakeFirebaseFirestore();
+    final repo = CloudBackupRepository(db, 'one');
+    final live = FirestoreSpeedDialRepository(db);
+    final custom = Uint8List.fromList([9, 8, 7]);
+    final entry = contact('01').copyWith(customPhoto: () => custom);
+    await repo.save(CloudBackup.capture([entry], prefs, {'5550101': photo}));
+    final backup = await repo.load();
+    expect(backup.photoCount, 1);
+    await repo.restore(backup);
+    final restored = (await live.watchContacts('one').first).single;
+    expect(restored.portrait(photo), custom);
+    await live.upsert('one', restored.copyWith(customPhoto: () => null));
+    expect(
+      (await live.watchContacts('one').first).single.portrait(photo),
+      photo,
+    );
+  });
+
   CloudBackup sample() => CloudBackup.capture(
     [contact('02'), contact('01')],
     prefs,

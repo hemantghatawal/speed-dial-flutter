@@ -51,6 +51,7 @@ class SpeedDialContact {
     required this.preferredNumber,
     this.nickname,
     this.restoredPhoto,
+    this.customPhoto,
     this.notes,
     this.isFavorite = false,
     this.createdAt,
@@ -63,6 +64,12 @@ class SpeedDialContact {
   final String displayName;
   final String? nickname;
   final Uint8List? restoredPhoto;
+
+  /// A portrait explicitly chosen in Speed Dial, separate from device contacts.
+  final Uint8List? customPhoto;
+
+  Uint8List? portrait(Uint8List? devicePhoto) =>
+      customPhoto ?? devicePhoto ?? restoredPhoto;
   final List<ContactPhone> phoneNumbers;
 
   /// Normalized form of the number dialed on tap. Always one of
@@ -88,6 +95,7 @@ class SpeedDialContact {
     String? displayName,
     String? nickname,
     Uint8List? restoredPhoto,
+    Uint8List? Function()? customPhoto,
     List<ContactPhone>? phoneNumbers,
     String? preferredNumber,
     String? notes,
@@ -98,6 +106,7 @@ class SpeedDialContact {
       displayName: displayName ?? this.displayName,
       nickname: nickname ?? this.nickname,
       restoredPhoto: restoredPhoto ?? this.restoredPhoto,
+      customPhoto: customPhoto == null ? this.customPhoto : customPhoto(),
       phoneNumbers: phoneNumbers ?? this.phoneNumbers,
       preferredNumber: preferredNumber ?? this.preferredNumber,
       notes: notes ?? this.notes,

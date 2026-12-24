@@ -29,7 +29,7 @@ class CloudBackup {
   final List<SpeedDialContact> contacts;
   final UserPreferences preferences;
   List<String> get order => contacts.map((c) => c.id).toList();
-  int get photoCount => contacts.where((c) => c.restoredPhoto != null).length;
+  int get photoCount => contacts.where((c) => c.portrait(null) != null).length;
 
   factory CloudBackup.capture(
     List<SpeedDialContact> ordered,
@@ -38,7 +38,9 @@ class CloudBackup {
   ) {
     return CloudBackup([
       for (final contact in ordered)
-        contact.copyWith(restoredPhoto: photos[contact.preferredNumber]),
+        contact.customPhoto != null
+            ? contact
+            : contact.copyWith(restoredPhoto: photos[contact.preferredNumber]),
     ], prefs);
   }
 

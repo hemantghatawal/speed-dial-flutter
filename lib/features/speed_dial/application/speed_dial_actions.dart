@@ -80,6 +80,7 @@ class SpeedDialActions {
     id: _uuid.v4(),
     displayName: draft.displayName,
     nickname: draft.nickname,
+    customPhoto: draft.customPhoto,
     phoneNumbers: draft.phoneNumbers,
     preferredNumber: draft.preferredNumber,
     notes: draft.notes,
