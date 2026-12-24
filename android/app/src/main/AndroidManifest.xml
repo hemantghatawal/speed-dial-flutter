@@ -1,10 +1,12 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Read-only contact access, used solely by the in-app contact picker.
-         Calls go through ACTION_DIAL, so no CALL_PHONE permission is needed. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Exclude optional biometric permissions contributed by AndroidX. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" tools:node="remove"/>
+    <uses-permission android:name="android.permission.USE_FINGERPRINT" tools:node="remove"/>
+    <uses-permission android:name="android.permission.CALL_PHONE"/>
+    <uses-feature android:name="android.hardware.telephony" android:required="false"/>
     <uses-permission android:name="android.permission.READ_CONTACTS"/>
     <uses-permission android:name="android.permission.INTERNET"/>
-    <!-- Fingerprint / face unlock for the optional app lock. -->
-    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <application
         android:label="Speed Dial"
         android:name="${applicationName}"
