@@ -36,7 +36,6 @@ class BackupCodec {
           {
             'id': contact.id,
             ...contact.toMap(),
-            'lastCalledAt': contact.lastCalledAt?.toUtc().toIso8601String(),
           },
       ],
       'order': data.order,

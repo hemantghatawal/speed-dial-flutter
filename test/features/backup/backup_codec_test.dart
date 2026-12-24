@@ -23,8 +23,6 @@ void main() {
         labels: const {ContactLabel.family, ContactLabel.emergency},
         notes: 'call sundays',
         isFavorite: true,
-        callCount: 7,
-        lastCalledAt: DateTime.utc(2026, 7, 1, 12, 30),
       );
 
   group('BackupCodec', () {
@@ -50,8 +48,6 @@ void main() {
       expect(mom.labels, {ContactLabel.family, ContactLabel.emergency});
       expect(mom.notes, 'call sundays');
       expect(mom.isFavorite, isTrue);
-      expect(mom.callCount, 7);
-      expect(mom.lastCalledAt, DateTime.utc(2026, 7, 1, 12, 30));
       expect(decoded.order, ['b', 'a']);
       expect(decoded.preferences?.themeMode, ThemeMode.dark);
       expect(decoded.preferences?.columns, 4);

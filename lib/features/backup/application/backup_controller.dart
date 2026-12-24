@@ -53,11 +53,11 @@ class BackupController {
   /// Lets the user pick a backup file and returns its parsed content for
   /// preview. Null when the picker is dismissed.
   Future<BackupData?> pickAndParse() async {
-    final result = await FilePicker.pickFiles(
+    final result = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: ['json'],
     );
-    final path = result?.files.single.path;
+    final path = result?.path;
     if (path == null) return null;
     final source = await File(path).readAsString();
     return _ref.read(backupCodecProvider).decode(source);

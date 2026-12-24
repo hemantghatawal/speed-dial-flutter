@@ -1,5 +1,5 @@
 name: speed_dial
-description: "A new Flutter project."
+description: "Speed Dial keeps favorite contacts one tap away and syncs them across devices."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -48,11 +48,8 @@ dependencies:
   intl: ^0.20.3
   connectivity_plus: ^7.2.0
   uuid: ^4.5.3
-  local_auth: ^3.0.2
-  flutter_secure_storage: ^10.3.1
-  crypto: ^3.0.7
-  share_plus: ^12.0.0
-  file_picker: ^11.0.2
+  share_plus: ^13.0.0
+  file_picker: ^13.6.3
   quick_actions: ^1.1.0
 
 dev_dependencies:
