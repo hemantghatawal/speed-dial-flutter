@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:speed_dial/core/widgets/contact_avatar.dart';
+import 'package:speed_dial/features/speed_dial/presentation/speed_dial_avatar.dart';
 import 'package:speed_dial/core/widgets/empty_state.dart';
 import 'package:speed_dial/features/speed_dial/application/speed_dial_actions.dart';
 import 'package:speed_dial/features/speed_dial/application/speed_dial_providers.dart';
@@ -50,8 +50,7 @@ class _ReorderScreenState extends ConsumerState<ReorderScreen> {
                 final contact = contacts[index];
                 return ListTile(
                   key: ValueKey(contact.id),
-                  leading:
-                      ContactAvatar(displayName: contact.shownName, radius: 20),
+                  leading: SpeedDialAvatar(contact: contact, radius: 20),
                   title: Text(contact.shownName),
                   subtitle: Text(contact.preferredPhone.number),
                   trailing: ReorderableDragStartListener(

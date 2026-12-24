@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:speed_dial/core/widgets/contact_avatar.dart';
+import 'package:speed_dial/features/speed_dial/presentation/speed_dial_avatar.dart';
 import 'package:speed_dial/core/widgets/error_view.dart';
 import 'package:speed_dial/features/calling/presentation/call_helpers.dart';
 import 'package:speed_dial/features/speed_dial/application/speed_dial_actions.dart';
@@ -23,8 +23,7 @@ Future<void> showContactActionsSheet(
         mainAxisSize: MainAxisSize.min,
         children: [
           ListTile(
-            leading:
-                ContactAvatar(displayName: contact.shownName, radius: 20),
+            leading: SpeedDialAvatar(contact: contact, radius: 20),
             title: Text(contact.shownName),
             subtitle: Text(contact.preferredPhone.number),
           ),
@@ -54,11 +53,14 @@ Future<void> showContactActionsSheet(
             },
           ),
           ListTile(
-            leading: Icon(contact.isFavorite
-                ? Icons.star_rounded
-                : Icons.star_border_rounded),
+            leading: Icon(
+              contact.isFavorite
+                  ? Icons.star_rounded
+                  : Icons.star_border_rounded,
+            ),
             title: Text(
-                contact.isFavorite ? 'Remove favorite' : 'Add to favorites'),
+              contact.isFavorite ? 'Remove favorite' : 'Add to favorites',
+            ),
             onTap: () {
               Navigator.pop(sheetContext);
               ref.read(speedDialActionsProvider).toggleFavorite(contact);
@@ -81,11 +83,14 @@ Future<void> showContactActionsSheet(
             },
           ),
           ListTile(
-            leading: Icon(Icons.delete_outline,
-                color: Theme.of(context).colorScheme.error),
-            title: Text('Remove from Speed Dial',
-                style:
-                    TextStyle(color: Theme.of(context).colorScheme.error)),
+            leading: Icon(
+              Icons.delete_outline,
+              color: Theme.of(context).colorScheme.error,
+            ),
+            title: Text(
+              'Remove from Speed Dial',
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
             onTap: () {
               Navigator.pop(sheetContext);
               deleteWithUndo(context, ref, contact);

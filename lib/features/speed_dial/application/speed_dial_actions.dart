@@ -29,9 +29,10 @@ class SpeedDialActions {
     await _ref.read(speedDialRepositoryProvider).upsert(_uid, contact);
     final order = _currentOrder();
     if (!order.contains(contact.id)) {
-      await _ref
-          .read(orderingRepositoryProvider)
-          .setOrder(_uid, [...order, contact.id]);
+      await _ref.read(orderingRepositoryProvider).setOrder(_uid, [
+        ...order,
+        contact.id,
+      ]);
     }
     return contact;
   }
@@ -70,32 +71,23 @@ class SpeedDialActions {
   Future<void> toggleFavorite(SpeedDialContact contact) =>
       update(contact.copyWith(isFavorite: !contact.isFavorite));
 
-  /// Fire-and-forget usage logging; errors are ignored (a failed counter
-  /// write must never surface during a call).
-  void logCall(SpeedDialContact contact) {
-    final uid = _ref.read(currentUidProvider);
-    if (uid == null) return;
-    _ref
-        .read(speedDialRepositoryProvider)
-        .logCall(uid, contact.id)
-        .ignore();
-  }
-
   List<String> _currentOrder() {
     final ordered = _ref.read(orderedContactsProvider).value ?? const [];
     return ordered.map((c) => c.id).toList();
   }
 
   SpeedDialContact _withNewId(SpeedDialContact draft) => SpeedDialContact(
-        id: _uuid.v4(),
-        displayName: draft.displayName,
-        nickname: draft.nickname,
-        phoneNumbers: draft.phoneNumbers,
-        preferredNumber: draft.preferredNumber,
-        labels: draft.labels,
-        notes: draft.notes,
-        isFavorite: draft.isFavorite,
-      );
+    id: _uuid.v4(),
+    displayName: draft.displayName,
+    nickname: draft.nickname,
+    phoneNumbers: draft.phoneNumbers,
+    preferredNumber: draft.preferredNumber,
+    labels: draft.labels,
+    notes: draft.notes,
+    isFavorite: draft.isFavorite,
+  );
 }
 
-final speedDialActionsProvider = Provider<SpeedDialActions>(SpeedDialActions.new);
+final speedDialActionsProvider = Provider<SpeedDialActions>(
+  SpeedDialActions.new,
+);

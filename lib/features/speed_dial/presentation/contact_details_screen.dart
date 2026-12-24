@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
-import 'package:speed_dial/core/widgets/contact_avatar.dart';
+import 'package:speed_dial/features/speed_dial/presentation/speed_dial_avatar.dart';
 import 'package:speed_dial/core/widgets/empty_state.dart';
 import 'package:speed_dial/features/calling/presentation/call_helpers.dart';
 import 'package:speed_dial/features/speed_dial/application/speed_dial_providers.dart';
 import 'package:speed_dial/features/speed_dial/presentation/contact_actions_sheet.dart';
+import 'package:speed_dial/features/speed_dial/presentation/contact_label_style.dart';
 
 class ContactDetailsScreen extends ConsumerWidget {
   const ContactDetailsScreen({super.key, required this.contactId});
@@ -30,8 +30,6 @@ class ContactDetailsScreen extends ConsumerWidget {
       );
     }
 
-    final dateFormat = DateFormat.yMMMd().add_jm();
-
     return Scaffold(
       appBar: AppBar(
         actions: [
@@ -53,20 +51,21 @@ class ContactDetailsScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Center(
-            child: ContactAvatar(displayName: contact.shownName, radius: 48),
-          ),
+          Center(child: SpeedDialAvatar(contact: contact, radius: 48)),
           const SizedBox(height: 12),
           Center(
-            child: Text(contact.shownName,
-                style: theme.textTheme.headlineSmall),
+            child: Text(
+              contact.shownName,
+              style: theme.textTheme.headlineSmall,
+            ),
           ),
           if (contact.nickname != null)
             Center(
               child: Text(
                 contact.displayName,
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
           if (contact.labels.isNotEmpty) ...[
@@ -128,8 +127,12 @@ class ContactDetailsScreen extends ConsumerWidget {
                           ? '${phone.label} · speed dial number'
                           : phone.label,
                     ),
-                    onTap: () =>
-                        performCall(context, ref, contact, number: phone.number),
+                    onTap: () => performCall(
+                      context,
+                      ref,
+                      contact,
+                      number: phone.number,
+                    ),
                   ),
               ],
             ),
@@ -143,28 +146,6 @@ class ContactDetailsScreen extends ConsumerWidget {
               ),
             ),
           ],
-          const SizedBox(height: 16),
-          Card(
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.call_made),
-                  title: const Text('Times called'),
-                  trailing: Text('${contact.callCount}',
-                      style: theme.textTheme.titleMedium),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.schedule),
-                  title: const Text('Last called'),
-                  trailing: Text(
-                    contact.lastCalledAt == null
-                        ? 'Never'
-                        : dateFormat.format(contact.lastCalledAt!),
-                  ),
-                ),
-              ],
-            ),
-          ),
         ],
       ),
     );

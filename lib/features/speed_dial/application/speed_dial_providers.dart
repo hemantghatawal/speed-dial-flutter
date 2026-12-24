@@ -7,8 +7,9 @@ import 'package:speed_dial/features/speed_dial/domain/contact_label.dart';
 import 'package:speed_dial/features/speed_dial/domain/speed_dial_contact.dart';
 import 'package:speed_dial/features/speed_dial/domain/speed_dial_repository.dart';
 
-final phoneNumberServiceProvider =
-    Provider<PhoneNumberService>((ref) => const PhoneNumberService());
+final phoneNumberServiceProvider = Provider<PhoneNumberService>(
+  (ref) => const PhoneNumberService(),
+);
 
 final speedDialRepositoryProvider = Provider<SpeedDialRepository>(
   (ref) => FirestoreSpeedDialRepository(ref.watch(firestoreProvider)),
@@ -39,9 +40,7 @@ List<SpeedDialContact> reconcileOrder(
   List<String> order,
 ) {
   final byId = {for (final c in contacts) c.id: c};
-  final ordered = <SpeedDialContact>[
-    for (final id in order) ?byId.remove(id),
-  ];
+  final ordered = <SpeedDialContact>[for (final id in order) ?byId.remove(id)];
   // Anything not covered by the ordering doc goes to the end, oldest first,
   // so two racing adds resolve deterministically on both devices.
   final leftover = byId.values.toList()
@@ -54,15 +53,17 @@ List<SpeedDialContact> reconcileOrder(
 }
 
 /// The grid's base list: contacts in user-defined order.
-final orderedContactsProvider = Provider<AsyncValue<List<SpeedDialContact>>>(
-  (ref) {
-    final contacts = ref.watch(speedDialContactsProvider);
-    final order = ref.watch(contactOrderProvider);
-    if (contacts is AsyncError) return AsyncError(contacts.error!, StackTrace.current);
-    if (contacts.isLoading || order.isLoading) return const AsyncLoading();
-    return AsyncData(reconcileOrder(contacts.value ?? [], order.value ?? []));
-  },
-);
+final orderedContactsProvider = Provider<AsyncValue<List<SpeedDialContact>>>((
+  ref,
+) {
+  final contacts = ref.watch(speedDialContactsProvider);
+  final order = ref.watch(contactOrderProvider);
+  if (contacts is AsyncError) {
+    return AsyncError(contacts.error!, StackTrace.current);
+  }
+  if (contacts.isLoading || order.isLoading) return const AsyncLoading();
+  return AsyncData(reconcileOrder(contacts.value ?? [], order.value ?? []));
+});
 
 /// One contact by id (details/editor screens).
 final contactByIdProvider = Provider.family<SpeedDialContact?, String>(
@@ -90,12 +91,11 @@ class SearchFilterState {
     String? query,
     Set<ContactLabel>? labels,
     bool? favoritesOnly,
-  }) =>
-      SearchFilterState(
-        query: query ?? this.query,
-        labels: labels ?? this.labels,
-        favoritesOnly: favoritesOnly ?? this.favoritesOnly,
-      );
+  }) => SearchFilterState(
+    query: query ?? this.query,
+    labels: labels ?? this.labels,
+    favoritesOnly: favoritesOnly ?? this.favoritesOnly,
+  );
 }
 
 class SearchFilterNotifier extends Notifier<SearchFilterState> {
@@ -103,6 +103,8 @@ class SearchFilterNotifier extends Notifier<SearchFilterState> {
   SearchFilterState build() => const SearchFilterState();
 
   void setQuery(String query) => state = state.copyWith(query: query.trim());
+
+  void clearCategories() => state = SearchFilterState(query: state.query);
 
   void toggleLabel(ContactLabel label) {
     final labels = {...state.labels};
@@ -118,28 +120,28 @@ class SearchFilterNotifier extends Notifier<SearchFilterState> {
 
 final searchFilterProvider =
     NotifierProvider<SearchFilterNotifier, SearchFilterState>(
-        SearchFilterNotifier.new);
+      SearchFilterNotifier.new,
+    );
 
 /// What the home screen actually renders: order ⊕ search ⊕ filters.
-final visibleContactsProvider = Provider<AsyncValue<List<SpeedDialContact>>>(
-  (ref) {
-    final base = ref.watch(orderedContactsProvider);
-    final filter = ref.watch(searchFilterProvider);
-    final phones = ref.watch(phoneNumberServiceProvider);
-    return base.whenData((contacts) {
-      if (!filter.isActive) return contacts;
-      final query = filter.query.toLowerCase();
-      return contacts.where((c) {
-        if (filter.favoritesOnly && !c.isFavorite) return false;
-        if (filter.labels.isNotEmpty &&
-            !filter.labels.any(c.labels.contains)) {
-          return false;
-        }
-        if (query.isEmpty) return true;
-        return c.displayName.toLowerCase().contains(query) ||
-            (c.nickname?.toLowerCase().contains(query) ?? false) ||
-            c.phoneNumbers.any((p) => phones.matches(p.normalized, query));
-      }).toList();
-    });
-  },
-);
+final visibleContactsProvider = Provider<AsyncValue<List<SpeedDialContact>>>((
+  ref,
+) {
+  final base = ref.watch(orderedContactsProvider);
+  final filter = ref.watch(searchFilterProvider);
+  final phones = ref.watch(phoneNumberServiceProvider);
+  return base.whenData((contacts) {
+    if (!filter.isActive) return contacts;
+    final query = filter.query.toLowerCase();
+    return contacts.where((c) {
+      if (filter.favoritesOnly && !c.isFavorite) return false;
+      if (filter.labels.isNotEmpty && !filter.labels.any(c.labels.contains)) {
+        return false;
+      }
+      if (query.isEmpty) return true;
+      return c.displayName.toLowerCase().contains(query) ||
+          (c.nickname?.toLowerCase().contains(query) ?? false) ||
+          c.phoneNumbers.any((p) => phones.matches(p.normalized, query));
+    }).toList();
+  });
+});

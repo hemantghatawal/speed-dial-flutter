@@ -16,8 +16,6 @@ void main() {
     labels: const {ContactLabel.family, ContactLabel.emergency},
     notes: 'Call on Sundays',
     isFavorite: true,
-    callCount: 7,
-    lastCalledAt: DateTime(2026, 6, 1),
   );
 
   test('round-trips through Firestore map', () {
@@ -30,8 +28,6 @@ void main() {
     expect(restored.labels, {ContactLabel.family, ContactLabel.emergency});
     expect(restored.notes, 'Call on Sundays');
     expect(restored.isFavorite, isTrue);
-    expect(restored.callCount, 7);
-    expect(restored.lastCalledAt, DateTime(2026, 6, 1));
   });
 
   test('shownName prefers nickname', () {

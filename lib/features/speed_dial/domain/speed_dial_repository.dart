@@ -12,9 +12,6 @@ abstract interface class SpeedDialRepository {
 
   Future<void> delete(String uid, String contactId);
 
-  /// Increment call counter + stamp last-called. Fire-and-forget safe.
-  Future<void> logCall(String uid, String contactId);
-
   /// Batch-restores entries from a user-supplied backup file. This is the
   /// only multi-contact write and it exclusively accepts previously exported
   /// speed dial entries — never device contacts. [replace] first removes

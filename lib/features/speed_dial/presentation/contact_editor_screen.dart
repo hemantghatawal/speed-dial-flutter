@@ -2,19 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:speed_dial/core/widgets/contact_avatar.dart';
+import 'package:speed_dial/features/speed_dial/presentation/speed_dial_avatar.dart';
 import 'package:speed_dial/core/widgets/error_view.dart';
 import 'package:speed_dial/features/speed_dial/application/speed_dial_actions.dart';
 import 'package:speed_dial/features/speed_dial/application/speed_dial_providers.dart';
 import 'package:speed_dial/features/speed_dial/domain/contact_label.dart';
 import 'package:speed_dial/features/speed_dial/domain/speed_dial_contact.dart';
+import 'package:speed_dial/features/speed_dial/presentation/contact_label_style.dart';
 
 /// Creates or edits a speed dial entry: preferred number, nickname, labels,
 /// notes, favorite. [draft] (with empty id) = create mode; [contactId] = edit.
 class ContactEditorScreen extends ConsumerStatefulWidget {
   const ContactEditorScreen({super.key, this.draft, this.contactId})
-      : assert(draft != null || contactId != null,
-            'Editor needs a draft or an existing contact id');
+    : assert(
+        draft != null || contactId != null,
+        'Editor needs a draft or an existing contact id',
+      );
 
   final SpeedDialContact? draft;
   final String? contactId;
@@ -35,8 +38,7 @@ class _ContactEditorScreenState extends ConsumerState<ContactEditorScreen> {
   @override
   void initState() {
     super.initState();
-    _contact = widget.draft ??
-        ref.read(contactByIdProvider(widget.contactId!));
+    _contact = widget.draft ?? ref.read(contactByIdProvider(widget.contactId!));
     _nickname = TextEditingController(text: _contact?.nickname ?? '');
     _notes = TextEditingController(text: _contact?.notes ?? '');
   }
@@ -72,17 +74,16 @@ class _ContactEditorScreenState extends ConsumerState<ContactEditorScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Center(
-            child: ContactAvatar(displayName: contact.shownName, radius: 40),
-          ),
+          Center(child: SpeedDialAvatar(contact: contact, radius: 40)),
           const SizedBox(height: 8),
           Center(
-            child: Text(contact.displayName,
-                style: Theme.of(context).textTheme.titleLarge),
+            child: Text(
+              contact.displayName,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
           ),
           const SizedBox(height: 24),
-          Text('Number to call',
-              style: Theme.of(context).textTheme.titleSmall),
+          Text('Number to call', style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 4),
           for (final phone in contact.phoneNumbers)
             RadioListTile<String>(
@@ -90,8 +91,9 @@ class _ContactEditorScreenState extends ConsumerState<ContactEditorScreen> {
               // ignore: deprecated_member_use
               groupValue: contact.preferredNumber,
               // ignore: deprecated_member_use
-              onChanged: (value) => setState(() =>
-                  _contact = contact.copyWith(preferredNumber: value)),
+              onChanged: (value) => setState(
+                () => _contact = contact.copyWith(preferredNumber: value),
+              ),
               title: Text(phone.number),
               subtitle: Text(phone.label),
             ),
@@ -120,8 +122,7 @@ class _ContactEditorScreenState extends ConsumerState<ContactEditorScreen> {
                     labels.contains(label)
                         ? labels.remove(label)
                         : labels.add(label);
-                    setState(
-                        () => _contact = contact.copyWith(labels: labels));
+                    setState(() => _contact = contact.copyWith(labels: labels));
                   },
                 ),
             ],
@@ -140,8 +141,8 @@ class _ContactEditorScreenState extends ConsumerState<ContactEditorScreen> {
             title: const Text('Favorite'),
             secondary: const Icon(Icons.star_border_rounded),
             value: contact.isFavorite,
-            onChanged: (value) => setState(
-                () => _contact = contact.copyWith(isFavorite: value)),
+            onChanged: (value) =>
+                setState(() => _contact = contact.copyWith(isFavorite: value)),
           ),
         ],
       ),
@@ -163,8 +164,6 @@ class _ContactEditorScreenState extends ConsumerState<ContactEditorScreen> {
       labels: contact.labels,
       notes: notes.isEmpty ? null : notes,
       isFavorite: contact.isFavorite,
-      callCount: contact.callCount,
-      lastCalledAt: contact.lastCalledAt,
     );
     try {
       final actions = ref.read(speedDialActionsProvider);

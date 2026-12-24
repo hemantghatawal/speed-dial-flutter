@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:speed_dial/features/contacts/application/contact_picker_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:speed_dial/core/widgets/empty_state.dart';
 import 'package:speed_dial/core/widgets/error_view.dart';
-import 'package:speed_dial/features/auth/application/auth_providers.dart';
 import 'package:speed_dial/features/calling/presentation/call_helpers.dart';
-import 'package:speed_dial/features/history/application/history_providers.dart';
 import 'package:speed_dial/features/settings/application/preferences_providers.dart';
 import 'package:speed_dial/features/settings/domain/user_preferences.dart';
 import 'package:speed_dial/features/speed_dial/application/speed_dial_providers.dart';
@@ -15,6 +14,7 @@ import 'package:speed_dial/features/speed_dial/domain/speed_dial_contact.dart';
 import 'package:speed_dial/features/speed_dial/presentation/contact_actions_sheet.dart';
 import 'package:speed_dial/features/speed_dial/presentation/contact_card.dart';
 import 'package:speed_dial/features/sync/application/connectivity_provider.dart';
+import 'package:speed_dial/features/speed_dial/presentation/contact_label_style.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -37,52 +37,60 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final prefs = ref.watch(preferencesProvider);
     final contacts = ref.watch(visibleContactsProvider);
     final filter = ref.watch(searchFilterProvider);
-    final user = ref.watch(authStateProvider).value;
     final offline = ref.watch(isOfflineProvider).value ?? false;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_greeting(user?.firstName)),
+        toolbarHeight: 66,
+        title: const Text(
+          'Speed Dial',
+          style: TextStyle(
+            fontSize: 28,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -1,
+          ),
+        ),
+
         actions: [
           IconButton(
-            tooltip: 'Reorder',
-            icon: const Icon(Icons.swap_vert),
-            onPressed: () => context.push('/speed-dial/reorder'),
+            tooltip: 'Appearance',
+            icon: const Icon(Icons.palette_outlined),
+            onPressed: () => context.push('/settings/appearance'),
+          ),
+          IconButton(
+            tooltip: 'Settings',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => context.push('/settings'),
           ),
           Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: IconButton(
-              tooltip: 'Profile',
-              icon: CircleAvatar(
-                radius: 14,
-                foregroundImage: user?.photoUrl != null
-                    ? NetworkImage(user!.photoUrl!)
-                    : null,
-                child: user?.photoUrl == null
-                    ? const Icon(Icons.person, size: 16)
-                    : null,
+            padding: const EdgeInsets.only(right: 12, left: 4),
+            child: IconButton.filled(
+              tooltip: 'Add contact',
+              style: IconButton.styleFrom(
+                backgroundColor: const Color(0xff00785c),
+                foregroundColor: Colors.white,
               ),
-              onPressed: () => context.push('/profile'),
+              icon: const Icon(
+                Icons.add_rounded,
+                size: 26,
+                color: Colors.white,
+              ),
+              onPressed: () => context.push('/contacts/pick'),
             ),
           ),
         ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push('/contacts/pick'),
-        icon: const Icon(Icons.person_add_alt_1),
-        label: const Text('Add'),
       ),
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(speedDialContactsProvider);
           ref.invalidate(contactOrderProvider);
+          ref.invalidate(deviceContactsProvider);
           await ref.read(speedDialContactsProvider.future);
         },
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
-            if (offline)
-              const SliverToBoxAdapter(child: _OfflineBanner()),
+            if (offline) const SliverToBoxAdapter(child: _OfflineBanner()),
             SliverToBoxAdapter(child: _buildSearchBar(context)),
             SliverToBoxAdapter(child: _buildFilterChips(filter)),
             contacts.when(
@@ -97,7 +105,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
               data: (list) => _buildContacts(list, prefs, filter),
             ),
-            const SliverToBoxAdapter(child: SizedBox(height: 96)),
+            const SliverSafeArea(
+              top: false,
+              sliver: SliverToBoxAdapter(child: SizedBox(height: 16)),
+            ),
           ],
         ),
       ),
@@ -105,91 +116,86 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildSearchBar(BuildContext context) {
-    final recent = ref.watch(recentSearchesProvider);
-    final query = ref.watch(searchFilterProvider).query;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SearchBar(
-            controller: _searchController,
-            hintText: 'Search name, nickname or number',
-            leading: const Icon(Icons.search),
-            elevation: const WidgetStatePropertyAll(0),
-            trailing: [
-              if (_searchController.text.isNotEmpty)
-                IconButton(
-                  icon: const Icon(Icons.close),
-                  onPressed: () {
-                    _searchController.clear();
-                    ref.read(searchFilterProvider.notifier).setQuery('');
-                  },
-                ),
-            ],
-            onChanged: (value) =>
-                ref.read(searchFilterProvider.notifier).setQuery(value),
-            onSubmitted: (value) =>
-                ref.read(recentSearchesProvider.notifier).add(value),
-            onTapOutside: (_) => FocusScope.of(context).unfocus(),
-          ),
-          // Recent searches, shown while the field is empty.
-          if (query.isEmpty && recent.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  for (final past in recent.take(5))
-                    ActionChip(
-                      avatar: const Icon(Icons.history, size: 16),
-                      label: Text(past),
-                      onPressed: () {
-                        _searchController.text = past;
-                        ref.read(searchFilterProvider.notifier).setQuery(past);
-                      },
-                    ),
-                  ActionChip(
-                    avatar: const Icon(Icons.clear_all, size: 16),
-                    label: const Text('Clear'),
-                    onPressed: () =>
-                        ref.read(recentSearchesProvider.notifier).clear(),
-                  ),
-                ],
-              ),
+      child: SearchBar(
+        controller: _searchController,
+        hintText: 'Search contacts',
+        constraints: const BoxConstraints(minHeight: 48),
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: 16),
+        ),
+        backgroundColor: WidgetStatePropertyAll(
+          Theme.of(context).colorScheme.surfaceContainer,
+        ),
+        leading: const Icon(Icons.search),
+        elevation: const WidgetStatePropertyAll(0),
+        trailing: [
+          if (_searchController.text.isNotEmpty)
+            IconButton(
+              icon: const Icon(Icons.close),
+              onPressed: () {
+                _searchController.clear();
+                ref.read(searchFilterProvider.notifier).setQuery('');
+              },
+            )
+          else
+            IconButton(
+              tooltip: 'Reorder',
+              icon: const Icon(Icons.swap_vert_rounded),
+              onPressed: () => context.push('/speed-dial/reorder'),
             ),
         ],
+        onChanged: (value) =>
+            ref.read(searchFilterProvider.notifier).setQuery(value),
+        onTapOutside: (_) => FocusScope.of(context).unfocus(),
       ),
     );
   }
 
   Widget _buildFilterChips(SearchFilterState filter) {
-    return SizedBox(
-      height: 48,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        children: [
-          FilterChip(
-            label: const Text('Favorites'),
-            avatar: const Icon(Icons.star_rounded, size: 18),
-            selected: filter.favoritesOnly,
-            onSelected: (_) =>
-                ref.read(searchFilterProvider.notifier).toggleFavoritesOnly(),
-          ),
-          const SizedBox(width: 8),
-          for (final label in ContactLabel.values) ...[
+    final scheme = Theme.of(context).colorScheme;
+    return ChipTheme(
+      data: ChipTheme.of(context).copyWith(
+        shape: const StadiumBorder(),
+        side: BorderSide.none,
+        showCheckmark: false,
+        selectedColor: scheme.primaryContainer,
+        backgroundColor: scheme.surfaceContainer,
+      ),
+      child: SizedBox(
+        height: 54,
+        child: ListView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          children: [
             FilterChip(
-              label: Text(label.displayName),
-              avatar: Icon(label.icon, size: 18),
-              selected: filter.labels.contains(label),
+              label: const Text('All'),
+              selected: !filter.favoritesOnly && filter.labels.isEmpty,
               onSelected: (_) =>
-                  ref.read(searchFilterProvider.notifier).toggleLabel(label),
+                  ref.read(searchFilterProvider.notifier).clearCategories(),
             ),
             const SizedBox(width: 8),
+            FilterChip(
+              label: const Text('Favorites'),
+              avatar: const Icon(Icons.star_rounded, size: 18),
+              selected: filter.favoritesOnly,
+              onSelected: (_) =>
+                  ref.read(searchFilterProvider.notifier).toggleFavoritesOnly(),
+            ),
+            const SizedBox(width: 8),
+            for (final label in ContactLabel.values) ...[
+              FilterChip(
+                label: Text(label.displayName),
+                avatar: Icon(label.icon, size: 18),
+                selected: filter.labels.contains(label),
+                onSelected: (_) =>
+                    ref.read(searchFilterProvider.notifier).toggleLabel(label),
+              ),
+              const SizedBox(width: 8),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -248,17 +254,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           childAspectRatio: _aspectRatio(prefs),
         ),
         delegate: SliverChildBuilderDelegate(
-          (context, index) => AnimatedSwitcher(
-            duration: prefs.animations
-                ? const Duration(milliseconds: 250)
-                : Duration.zero,
-            child: ContactCard(
-              key: ValueKey(list[index].id),
-              contact: list[index],
-              prefs: prefs,
-              onTap: () => onTap(list[index]),
-              onLongPress: () => onLongPress(list[index]),
-            ),
+          (context, index) => ContactCard(
+            key: ValueKey(list[index].id),
+            contact: list[index],
+            prefs: prefs,
+            onTap: () => onTap(list[index]),
+            onLongPress: () => onLongPress(list[index]),
           ),
           childCount: list.length,
         ),
@@ -268,24 +269,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   double _aspectRatio(UserPreferences prefs) {
     var ratio = switch (prefs.cardSize) {
-      CardSize.compact => 1.15,
-      CardSize.regular => 1.0,
+      CardSize.compact => 1.12,
+      CardSize.regular => 0.97,
       CardSize.large => 0.85,
     };
     if (prefs.showNames) ratio -= 0.08;
     if (prefs.showNumbers) ratio -= 0.08;
     return ratio;
-  }
-
-  String _greeting(String? name) {
-    final hour = DateTime.now().hour;
-    final period = switch (hour) {
-      >= 5 && < 12 => 'Good morning',
-      >= 12 && < 17 => 'Good afternoon',
-      >= 17 && < 22 => 'Good evening',
-      _ => 'Hello',
-    };
-    return name == null || name.isEmpty ? period : '$period, $name';
   }
 }
 

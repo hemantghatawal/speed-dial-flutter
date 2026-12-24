@@ -20,18 +20,23 @@ class ContactPhone {
   /// Canonical digits form used for equality, search and wa.me.
   final String normalized;
 
-  Map<String, dynamic> toMap() =>
-      {'label': label, 'number': number, 'normalized': normalized};
+  Map<String, dynamic> toMap() => {
+    'label': label,
+    'number': number,
+    'normalized': normalized,
+  };
 
   factory ContactPhone.fromMap(Map<String, dynamic> map) => ContactPhone(
-        label: (map['label'] as String?) ?? 'phone',
-        number: (map['number'] as String?) ?? '',
-        normalized: (map['normalized'] as String?) ?? '',
-      );
+    label: (map['label'] as String?) ?? 'phone',
+    number: (map['number'] as String?) ?? '',
+    normalized: (map['normalized'] as String?) ?? '',
+  );
 
   @override
   bool operator ==(Object other) =>
-      other is ContactPhone && other.normalized == normalized && other.label == label;
+      other is ContactPhone &&
+      other.normalized == normalized &&
+      other.label == label;
 
   @override
   int get hashCode => Object.hash(label, normalized);
@@ -50,8 +55,6 @@ class SpeedDialContact {
     this.labels = const {},
     this.notes,
     this.isFavorite = false,
-    this.callCount = 0,
-    this.lastCalledAt,
     this.createdAt,
     this.updatedAt,
   });
@@ -70,19 +73,18 @@ class SpeedDialContact {
   final Set<ContactLabel> labels;
   final String? notes;
   final bool isFavorite;
-  final int callCount;
-  final DateTime? lastCalledAt;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
   /// Name shown on cards: nickname wins when set.
-  String get shownName =>
-      (nickname != null && nickname!.trim().isNotEmpty) ? nickname! : displayName;
+  String get shownName => (nickname != null && nickname!.trim().isNotEmpty)
+      ? nickname!
+      : displayName;
 
   ContactPhone get preferredPhone => phoneNumbers.firstWhere(
-        (p) => p.normalized == preferredNumber,
-        orElse: () => phoneNumbers.first,
-      );
+    (p) => p.normalized == preferredNumber,
+    orElse: () => phoneNumbers.first,
+  );
 
   SpeedDialContact copyWith({
     String? displayName,
@@ -92,8 +94,6 @@ class SpeedDialContact {
     Set<ContactLabel>? labels,
     String? notes,
     bool? isFavorite,
-    int? callCount,
-    DateTime? lastCalledAt,
   }) {
     return SpeedDialContact(
       id: id,
@@ -104,8 +104,6 @@ class SpeedDialContact {
       labels: labels ?? this.labels,
       notes: notes ?? this.notes,
       isFavorite: isFavorite ?? this.isFavorite,
-      callCount: callCount ?? this.callCount,
-      lastCalledAt: lastCalledAt ?? this.lastCalledAt,
       createdAt: createdAt,
       updatedAt: updatedAt,
     );
@@ -114,16 +112,14 @@ class SpeedDialContact {
   /// Firestore payload. Timestamps (`createdAt`/`updatedAt`) are set by the
   /// repository with server timestamps, not serialized here.
   Map<String, dynamic> toMap() => {
-        'displayName': displayName,
-        'nickname': nickname,
-        'phoneNumbers': phoneNumbers.map((p) => p.toMap()).toList(),
-        'preferredNumber': preferredNumber,
-        'labels': labels.map((l) => l.id).toList(),
-        'notes': notes,
-        'isFavorite': isFavorite,
-        'callCount': callCount,
-        'lastCalledAt': lastCalledAt,
-      };
+    'displayName': displayName,
+    'nickname': nickname,
+    'phoneNumbers': phoneNumbers.map((p) => p.toMap()).toList(),
+    'preferredNumber': preferredNumber,
+    'labels': labels.map((l) => l.id).toList(),
+    'notes': notes,
+    'isFavorite': isFavorite,
+  };
 
   factory SpeedDialContact.fromMap(String id, Map<String, dynamic> map) {
     final phones = ((map['phoneNumbers'] as List?) ?? const [])
@@ -136,7 +132,8 @@ class SpeedDialContact {
       displayName: (map['displayName'] as String?) ?? 'Unknown',
       nickname: map['nickname'] as String?,
       phoneNumbers: phones,
-      preferredNumber: (map['preferredNumber'] as String?) ??
+      preferredNumber:
+          (map['preferredNumber'] as String?) ??
           (phones.isNotEmpty ? phones.first.normalized : ''),
       labels: ((map['labels'] as List?) ?? const [])
           .whereType<String>()
@@ -145,8 +142,6 @@ class SpeedDialContact {
           .toSet(),
       notes: map['notes'] as String?,
       isFavorite: (map['isFavorite'] as bool?) ?? false,
-      callCount: (map['callCount'] as num?)?.toInt() ?? 0,
-      lastCalledAt: _toDate(map['lastCalledAt']),
       createdAt: _toDate(map['createdAt']),
       updatedAt: _toDate(map['updatedAt']),
     );

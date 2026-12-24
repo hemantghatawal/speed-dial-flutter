@@ -15,11 +15,11 @@ class FirestoreSpeedDialRepository implements SpeedDialRepository {
   @override
   Stream<List<SpeedDialContact>> watchContacts(String uid) {
     return _collection(uid).snapshots().map(
-          (snapshot) => snapshot.docs
-              .map((doc) => SpeedDialContact.fromMap(doc.id, doc.data()))
-              .where((c) => c.phoneNumbers.isNotEmpty)
-              .toList(),
-        );
+      (snapshot) => snapshot.docs
+          .map((doc) => SpeedDialContact.fromMap(doc.id, doc.data()))
+          .where((c) => c.phoneNumbers.isNotEmpty)
+          .toList(),
+    );
   }
 
   @override
@@ -31,8 +31,7 @@ class FirestoreSpeedDialRepository implements SpeedDialRepository {
       throw const ValidationException('Contact needs at least one number');
     }
     final doc = _collection(uid).doc(contact.id);
-    final data = contact.toMap()
-      ..['updatedAt'] = FieldValue.serverTimestamp();
+    final data = contact.toMap()..['updatedAt'] = FieldValue.serverTimestamp();
     // `createdAt` only on first write; merge keeps it intact afterwards.
     data.putIfAbsent('createdAt', FieldValue.serverTimestamp);
     await doc.set(data, SetOptions(merge: true));
@@ -66,14 +65,6 @@ class FirestoreSpeedDialRepository implements SpeedDialRepository {
     }
     await batch.commit();
   }
-
-  @override
-  Future<void> logCall(String uid, String contactId) {
-    return _collection(uid).doc(contactId).set({
-      'callCount': FieldValue.increment(1),
-      'lastCalledAt': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
-  }
 }
 
 class FirestoreOrderingRepository implements OrderingRepository {
@@ -97,9 +88,8 @@ class FirestoreOrderingRepository implements OrderingRepository {
 
   @override
   Future<void> setOrder(String uid, List<String> contactIds) {
-    return _doc(uid).set({
-      'order': contactIds,
-      'updatedAt': FieldValue.serverTimestamp(),
-    });
+    return _doc(
+      uid,
+    ).set({'order': contactIds, 'updatedAt': FieldValue.serverTimestamp()});
   }
 }
