@@ -28,9 +28,6 @@ class UserPreferences {
     this.cardBackground = CardBackground.tinted,
     this.showNames = true,
     this.showNumbers = false,
-    this.confirmBeforeCall = false,
-    this.haptics = true,
-    this.animations = true,
   });
 
   final ThemeMode themeMode;
@@ -45,10 +42,6 @@ class UserPreferences {
   final CardBackground cardBackground;
   final bool showNames;
   final bool showNumbers;
-
-  final bool confirmBeforeCall;
-  final bool haptics;
-  final bool animations;
 
   static const int minColumns = 2;
   static const int maxColumns = 4;
@@ -65,9 +58,6 @@ class UserPreferences {
     CardBackground? cardBackground,
     bool? showNames,
     bool? showNumbers,
-    bool? confirmBeforeCall,
-    bool? haptics,
-    bool? animations,
   }) {
     return UserPreferences(
       themeMode: themeMode ?? this.themeMode,
@@ -82,65 +72,57 @@ class UserPreferences {
       cardBackground: cardBackground ?? this.cardBackground,
       showNames: showNames ?? this.showNames,
       showNumbers: showNumbers ?? this.showNumbers,
-      confirmBeforeCall: confirmBeforeCall ?? this.confirmBeforeCall,
-      haptics: haptics ?? this.haptics,
-      animations: animations ?? this.animations,
     );
   }
 
   Map<String, dynamic> toMap() => {
-        'appearance': {
-          'themeMode': themeMode.name,
-          'accentColor': accentColor,
-          'fontScale': fontScale,
-        },
-        'grid': {
-          'columns': columns,
-          'layout': layout.name,
-          'cardShape': cardShape.name,
-          'cardSize': cardSize.name,
-          'avatarSize': avatarSize.name,
-          'cardBackground': cardBackground.name,
-          'showNames': showNames,
-          'showNumbers': showNumbers,
-        },
-        'behavior': {
-          'confirmBeforeCall': confirmBeforeCall,
-          'haptics': haptics,
-          'animations': animations,
-        },
-      };
+    'appearance': {
+      'themeMode': themeMode.name,
+      'accentColor': accentColor,
+      'fontScale': fontScale,
+    },
+    'grid': {
+      'columns': columns,
+      'layout': layout.name,
+      'cardShape': cardShape.name,
+      'cardSize': cardSize.name,
+      'avatarSize': avatarSize.name,
+      'cardBackground': cardBackground.name,
+      'showNames': showNames,
+      'showNumbers': showNumbers,
+    },
+  };
 
   factory UserPreferences.fromMap(Map<String, dynamic> map) {
     final appearance = _section(map, 'appearance');
     final grid = _section(map, 'grid');
-    final behavior = _section(map, 'behavior');
     const defaults = UserPreferences();
     return UserPreferences(
-      themeMode: _enumByName(ThemeMode.values, appearance['themeMode']) ??
+      themeMode:
+          _enumByName(ThemeMode.values, appearance['themeMode']) ??
           defaults.themeMode,
       accentColor: (appearance['accentColor'] as num?)?.toInt(),
       fontScale:
           ((appearance['fontScale'] as num?)?.toDouble() ?? defaults.fontScale)
               .clamp(0.8, 1.5),
-      columns: ((grid['columns'] as num?)?.toInt() ?? defaults.columns)
-          .clamp(minColumns, maxColumns),
+      columns: ((grid['columns'] as num?)?.toInt() ?? defaults.columns).clamp(
+        minColumns,
+        maxColumns,
+      ),
       layout: _enumByName(GridLayout.values, grid['layout']) ?? defaults.layout,
       cardShape:
-          _enumByName(CardShape.values, grid['cardShape']) ?? defaults.cardShape,
+          _enumByName(CardShape.values, grid['cardShape']) ??
+          defaults.cardShape,
       cardSize:
           _enumByName(CardSize.values, grid['cardSize']) ?? defaults.cardSize,
-      avatarSize: _enumByName(AvatarSize.values, grid['avatarSize']) ??
+      avatarSize:
+          _enumByName(AvatarSize.values, grid['avatarSize']) ??
           defaults.avatarSize,
       cardBackground:
           _enumByName(CardBackground.values, grid['cardBackground']) ??
-              defaults.cardBackground,
+          defaults.cardBackground,
       showNames: (grid['showNames'] as bool?) ?? defaults.showNames,
       showNumbers: (grid['showNumbers'] as bool?) ?? defaults.showNumbers,
-      confirmBeforeCall: (behavior['confirmBeforeCall'] as bool?) ??
-          defaults.confirmBeforeCall,
-      haptics: (behavior['haptics'] as bool?) ?? defaults.haptics,
-      animations: (behavior['animations'] as bool?) ?? defaults.animations,
     );
   }
 
@@ -165,26 +147,20 @@ class UserPreferences {
       other.avatarSize == avatarSize &&
       other.cardBackground == cardBackground &&
       other.showNames == showNames &&
-      other.showNumbers == showNumbers &&
-      other.confirmBeforeCall == confirmBeforeCall &&
-      other.haptics == haptics &&
-      other.animations == animations;
+      other.showNumbers == showNumbers;
 
   @override
   int get hashCode => Object.hash(
-        themeMode,
-        accentColor,
-        fontScale,
-        columns,
-        layout,
-        cardShape,
-        cardSize,
-        avatarSize,
-        cardBackground,
-        showNames,
-        showNumbers,
-        confirmBeforeCall,
-        haptics,
-        animations,
-      );
+    themeMode,
+    accentColor,
+    fontScale,
+    columns,
+    layout,
+    cardShape,
+    cardSize,
+    avatarSize,
+    cardBackground,
+    showNames,
+    showNumbers,
+  );
 }

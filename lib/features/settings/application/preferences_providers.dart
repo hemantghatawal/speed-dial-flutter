@@ -5,13 +5,13 @@ import 'package:speed_dial/core/utils/debouncer.dart';
 import 'package:speed_dial/features/auth/application/auth_providers.dart';
 import 'package:speed_dial/features/settings/data/preferences_repository.dart';
 import 'package:speed_dial/features/settings/domain/user_preferences.dart';
-import 'package:speed_dial/firebase_options.dart';
+import 'package:speed_dial/core/config/firebase_status.dart';
 
 final preferencesRepositoryProvider = Provider<PreferencesRepository>(
   (ref) => PreferencesRepository(
     ref.watch(sharedPreferencesProvider),
     // Local-only mode when Firebase isn't configured (fresh checkout, tests).
-    DefaultFirebaseOptions.isConfigured ? ref.watch(firestoreProvider) : null,
+    ref.watch(firebaseReadyProvider) ? ref.watch(firestoreProvider) : null,
   ),
 );
 
@@ -58,4 +58,5 @@ class PreferencesNotifier extends Notifier<UserPreferences> {
 
 final preferencesProvider =
     NotifierProvider<PreferencesNotifier, UserPreferences>(
-        PreferencesNotifier.new);
+      PreferencesNotifier.new,
+    );

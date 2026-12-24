@@ -6,7 +6,7 @@ import 'package:speed_dial/app/router/app_router.dart';
 import 'package:speed_dial/app/theme/app_theme.dart';
 import 'package:speed_dial/features/settings/application/preferences_providers.dart';
 import 'package:speed_dial/features/widgets_platform/application/quick_actions_service.dart';
-import 'package:speed_dial/firebase_options.dart';
+import 'package:speed_dial/core/config/firebase_status.dart';
 
 class SpeedDialApp extends ConsumerWidget {
   const SpeedDialApp({super.key});
@@ -15,7 +15,7 @@ class SpeedDialApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
     // Keep launcher shortcuts in sync with the top contacts.
-    if (DefaultFirebaseOptions.isConfigured) {
+    if (ref.watch(firebaseReadyProvider)) {
       ref.watch(quickActionsSyncProvider);
     }
     final themeMode =

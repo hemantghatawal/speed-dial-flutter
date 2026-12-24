@@ -29,21 +29,25 @@ class AppearanceSettingsScreen extends ConsumerWidget {
             child: SegmentedButton<ThemeMode>(
               segments: const [
                 ButtonSegment(
-                    value: ThemeMode.light,
-                    icon: Icon(Icons.light_mode_outlined),
-                    label: Text('Light')),
+                  value: ThemeMode.light,
+                  icon: Icon(Icons.light_mode_outlined),
+                  label: Text('Light'),
+                ),
                 ButtonSegment(
-                    value: ThemeMode.system,
-                    icon: Icon(Icons.brightness_auto_outlined),
-                    label: Text('Auto')),
+                  value: ThemeMode.system,
+                  icon: Icon(Icons.brightness_auto_outlined),
+                  label: Text('Auto'),
+                ),
                 ButtonSegment(
-                    value: ThemeMode.dark,
-                    icon: Icon(Icons.dark_mode_outlined),
-                    label: Text('Dark')),
+                  value: ThemeMode.dark,
+                  icon: Icon(Icons.dark_mode_outlined),
+                  label: Text('Dark'),
+                ),
               ],
               selected: {prefs.themeMode},
-              onSelectionChanged: (selection) =>
-                  notifier.update((p) => p.copyWith(themeMode: selection.first)),
+              onSelectionChanged: (selection) => notifier.update(
+                (p) => p.copyWith(themeMode: selection.first),
+              ),
             ),
           ),
           _section(context, 'Accent color'),
@@ -86,13 +90,15 @@ class AppearanceSettingsScreen extends ConsumerWidget {
             child: SegmentedButton<GridLayout>(
               segments: const [
                 ButtonSegment(
-                    value: GridLayout.grid,
-                    icon: Icon(Icons.grid_view_rounded),
-                    label: Text('Grid')),
+                  value: GridLayout.grid,
+                  icon: Icon(Icons.grid_view_rounded),
+                  label: Text('Grid'),
+                ),
                 ButtonSegment(
-                    value: GridLayout.list,
-                    icon: Icon(Icons.view_list_rounded),
-                    label: Text('List')),
+                  value: GridLayout.list,
+                  icon: Icon(Icons.view_list_rounded),
+                  label: Text('List'),
+                ),
               ],
               selected: {prefs.layout},
               onSelectionChanged: (selection) =>
@@ -106,28 +112,42 @@ class AppearanceSettingsScreen extends ConsumerWidget {
                 value: prefs.columns.toDouble(),
                 min: UserPreferences.minColumns.toDouble(),
                 max: UserPreferences.maxColumns.toDouble(),
-                divisions: UserPreferences.maxColumns - UserPreferences.minColumns,
+                divisions:
+                    UserPreferences.maxColumns - UserPreferences.minColumns,
                 label: '${prefs.columns}',
                 onChanged: (value) =>
                     notifier.update((p) => p.copyWith(columns: value.round())),
               ),
-              trailing: Text('${prefs.columns}',
-                  style: theme.textTheme.headlineSmall),
+              trailing: Text(
+                '${prefs.columns}',
+                style: theme.textTheme.headlineSmall,
+              ),
             ),
             _enumTile<CardShape>(
-              context, 'Card shape', prefs.cardShape, CardShape.values,
+              context,
+              'Card shape',
+              prefs.cardShape,
+              CardShape.values,
               (v) => notifier.update((p) => p.copyWith(cardShape: v)),
             ),
             _enumTile<CardSize>(
-              context, 'Card size', prefs.cardSize, CardSize.values,
+              context,
+              'Card size',
+              prefs.cardSize,
+              CardSize.values,
               (v) => notifier.update((p) => p.copyWith(cardSize: v)),
             ),
             _enumTile<AvatarSize>(
-              context, 'Picture size', prefs.avatarSize, AvatarSize.values,
+              context,
+              'Picture size',
+              prefs.avatarSize,
+              AvatarSize.values,
               (v) => notifier.update((p) => p.copyWith(avatarSize: v)),
             ),
             _enumTile<CardBackground>(
-              context, 'Card background', prefs.cardBackground,
+              context,
+              'Card background',
+              prefs.cardBackground,
               CardBackground.values,
               (v) => notifier.update((p) => p.copyWith(cardBackground: v)),
             ),
@@ -154,9 +174,9 @@ class AppearanceSettingsScreen extends ConsumerWidget {
   }
 
   Widget _section(BuildContext context, String title) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
-        child: Text(title, style: Theme.of(context).textTheme.titleSmall),
-      );
+    padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
+    child: Text(title, style: Theme.of(context).textTheme.titleSmall),
+  );
 
   Widget _enumTile<T extends Enum>(
     BuildContext context,
@@ -165,16 +185,26 @@ class AppearanceSettingsScreen extends ConsumerWidget {
     List<T> values,
     ValueChanged<T> onChanged,
   ) {
-    return ListTile(
-      title: Text(title),
-      trailing: SegmentedButton<T>(
-        showSelectedIcon: false,
-        segments: [
-          for (final value in values)
-            ButtonSegment(value: value, label: Text(_pretty(value.name))),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final value in values)
+                ChoiceChip(
+                  label: Text(_pretty(value.name)),
+                  selected: current == value,
+                  showCheckmark: false,
+                  onSelected: (_) => onChanged(value),
+                ),
+            ],
+          ),
         ],
-        selected: {current},
-        onSelectionChanged: (selection) => onChanged(selection.first),
       ),
     );
   }
@@ -184,7 +214,11 @@ class AppearanceSettingsScreen extends ConsumerWidget {
 }
 
 class _AccentDot extends StatelessWidget {
-  const _AccentDot({required this.color, required this.selected, required this.onTap});
+  const _AccentDot({
+    required this.color,
+    required this.selected,
+    required this.onTap,
+  });
 
   final Color? color; // null = dynamic (Material You)
   final bool selected;
@@ -210,8 +244,8 @@ class _AccentDot extends StatelessWidget {
         child: color == null
             ? Icon(Icons.auto_awesome, size: 20, color: scheme.primary)
             : selected
-                ? const Icon(Icons.check, color: Colors.white, size: 20)
-                : null,
+            ? const Icon(Icons.check, color: Colors.white, size: 20)
+            : null,
       ),
     );
   }
@@ -229,7 +263,11 @@ class _GridPreview extends StatelessWidget {
         id: 'preview-$i',
         displayName: name,
         phoneNumbers: const [
-          ContactPhone(label: 'mobile', number: '98765 43210', normalized: '9876543210'),
+          ContactPhone(
+            label: 'mobile',
+            number: '98765 43210',
+            normalized: '9876543210',
+          ),
         ],
         preferredNumber: '9876543210',
         isFavorite: i == 0,
@@ -238,28 +276,22 @@ class _GridPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedSize(
-      duration: prefs.animations
-          ? const Duration(milliseconds: 250)
-          : Duration.zero,
-      curve: Curves.easeOutCubic,
-      child: GridView.count(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        crossAxisCount: prefs.columns,
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: 1.0,
-        children: [
-          for (final contact in _samples.take(prefs.columns * 2))
-            ContactCard(
-              contact: contact,
-              prefs: prefs,
-              onTap: () {},
-              onLongPress: () {},
-            ),
-        ],
-      ),
+    return GridView.count(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      crossAxisCount: prefs.columns,
+      mainAxisSpacing: 12,
+      crossAxisSpacing: 12,
+      childAspectRatio: 1.0,
+      children: [
+        for (final contact in _samples.take(prefs.columns * 2))
+          ContactCard(
+            contact: contact,
+            prefs: prefs,
+            onTap: () {},
+            onLongPress: () {},
+          ),
+      ],
     );
   }
 }

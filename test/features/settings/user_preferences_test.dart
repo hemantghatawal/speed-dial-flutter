@@ -25,9 +25,6 @@ void main() {
       cardBackground: CardBackground.labelColor,
       showNames: false,
       showNumbers: true,
-      confirmBeforeCall: true,
-      haptics: false,
-      animations: false,
     );
     final restored = UserPreferences.fromMap(prefs.toMap());
     expect(restored, prefs);

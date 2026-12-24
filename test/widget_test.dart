@@ -19,7 +19,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // The placeholder firebase_options.dart is unconfigured, so the router
+    // The test skips Firebase initialization, so the router
     // must land on the setup screen instead of touching Firebase.
     expect(find.text('Firebase setup required'), findsOneWidget);
   });
