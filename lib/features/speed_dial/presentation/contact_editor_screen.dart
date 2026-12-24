@@ -8,6 +8,10 @@ import 'package:speed_dial/features/speed_dial/application/speed_dial_actions.da
 import 'package:speed_dial/features/speed_dial/application/speed_dial_providers.dart';
 import 'package:speed_dial/features/speed_dial/domain/speed_dial_contact.dart';
 
+import 'package:speed_dial/features/speed_dial/data/contact_photo_picker.dart';
+
+final contactPhotoPickerProvider = Provider((ref) => pickContactPhoto);
+
 /// Creates or edits a speed dial entry: preferred number, nickname,
 /// notes, favorite. [draft] (with empty id) = create mode; [contactId] = edit.
 class ContactEditorScreen extends ConsumerStatefulWidget {
@@ -29,6 +33,7 @@ class _ContactEditorScreenState extends ConsumerState<ContactEditorScreen> {
   late final TextEditingController _nickname;
   late final TextEditingController _notes;
   SpeedDialContact? _contact;
+  bool _picking = false;
   bool _saving = false;
 
   bool get _isNew => widget.contactId == null;
@@ -64,7 +69,7 @@ class _ContactEditorScreenState extends ConsumerState<ContactEditorScreen> {
         title: Text(_isNew ? 'Add to Speed Dial' : 'Edit contact'),
         actions: [
           TextButton(
-            onPressed: _saving ? null : _save,
+            onPressed: _saving || _picking ? null : _save,
             child: Text(_saving ? 'Saving…' : 'Save'),
           ),
         ],
@@ -73,7 +78,40 @@ class _ContactEditorScreenState extends ConsumerState<ContactEditorScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           Center(child: SpeedDialAvatar(contact: contact, radius: 40)),
-          const SizedBox(height: 8),
+          Wrap(
+            alignment: WrapAlignment.center,
+            children: [
+              TextButton.icon(
+                onPressed: _saving || _picking ? null : _pickPhoto,
+                icon: const Icon(Icons.add_photo_alternate_outlined),
+                label: Text(
+                  contactPortrait(ref, contact) == null
+                      ? 'Add photo'
+                      : 'Change photo',
+                ),
+              ),
+              if (contact.customPhoto != null)
+                TextButton(
+                  onPressed: _saving || _picking
+                      ? null
+                      : () => setState(
+                          () => _contact = contact.copyWith(
+                            customPhoto: () => null,
+                          ),
+                        ),
+                  child: const Text('Remove photo'),
+                ),
+            ],
+          ),
+          if (contact.customPhoto != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(
+                'This photo syncs with your Speed Dial account. Your phone contact stays unchanged.',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
           Center(
             child: Text(
               contact.displayName,
@@ -126,6 +164,25 @@ class _ContactEditorScreenState extends ConsumerState<ContactEditorScreen> {
     );
   }
 
+  Future<void> _pickPhoto() async {
+    setState(() => _picking = true);
+    try {
+      final bytes = await ref.read(contactPhotoPickerProvider)();
+      if (mounted && bytes != null) {
+        setState(() => _contact = _contact!.copyWith(customPhoto: () => bytes));
+      }
+    } catch (_) {
+      if (mounted) {
+        showErrorSnackBar(
+          context,
+          'Could not open this photo. Try another JPEG or PNG.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _picking = false);
+    }
+  }
+
   Future<void> _save() async {
     final contact = _contact!;
     setState(() => _saving = true);
@@ -134,6 +191,9 @@ class _ContactEditorScreenState extends ConsumerState<ContactEditorScreen> {
     // Built explicitly (not copyWith) so emptied nickname/notes clear to null.
     final toSave = SpeedDialContact(
       id: contact.id,
+      customPhoto: contact.customPhoto,
+      restoredPhoto: contact.restoredPhoto,
+      createdAt: contact.createdAt,
       displayName: contact.displayName,
       phoneNumbers: contact.phoneNumbers,
       preferredNumber: contact.preferredNumber,
