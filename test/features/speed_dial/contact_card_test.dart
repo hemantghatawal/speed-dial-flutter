@@ -18,7 +18,7 @@ void main() {
       ContactPhone(label: 'Home', number: '1234567', normalized: '1234567'),
     ],
   );
-  for (final columns in [2, 3, 4]) {
+  for (final columns in [1, 2, 3]) {
     testWidgets(
       'Photo fills a $columns-column tile and the whole tile is tappable',
       (tester) async {

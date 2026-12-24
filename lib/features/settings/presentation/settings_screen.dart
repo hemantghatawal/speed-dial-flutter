@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:speed_dial/features/settings/presentation/appearance_section.dart';
 import 'package:speed_dial/features/auth/application/auth_providers.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -38,6 +39,8 @@ class SettingsScreen extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/settings/backup'),
           ),
+          const Divider(),
+          const AppearanceSection(),
           const Divider(),
           const AboutListTile(
             icon: Icon(Icons.info_outline),

@@ -9,13 +9,11 @@ import 'package:speed_dial/features/auth/presentation/profile_screen.dart';
 import 'package:speed_dial/features/auth/presentation/sign_in_screen.dart';
 import 'package:speed_dial/features/contacts/presentation/contact_picker_screen.dart';
 import 'package:speed_dial/features/backup/presentation/backup_screen.dart';
-import 'package:speed_dial/features/settings/presentation/appearance_settings_screen.dart';
 import 'package:speed_dial/features/settings/presentation/settings_screen.dart';
 import 'package:speed_dial/features/speed_dial/domain/speed_dial_contact.dart';
 import 'package:speed_dial/features/speed_dial/presentation/contact_details_screen.dart';
 import 'package:speed_dial/features/speed_dial/presentation/contact_editor_screen.dart';
 import 'package:speed_dial/features/speed_dial/presentation/home_screen.dart';
-import 'package:speed_dial/features/speed_dial/presentation/reorder_screen.dart';
 import 'package:speed_dial/core/config/firebase_status.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -61,10 +59,6 @@ final routerProvider = Provider<GoRouter>((ref) {
             ContactEditorScreen(draft: state.extra as SpeedDialContact?),
       ),
       GoRoute(
-        path: '/speed-dial/reorder',
-        builder: (_, _) => const ReorderScreen(),
-      ),
-      GoRoute(
         path: '/speed-dial/edit/:id',
         builder: (_, state) =>
             ContactEditorScreen(contactId: state.pathParameters['id']!),
@@ -75,10 +69,6 @@ final routerProvider = Provider<GoRouter>((ref) {
             ContactDetailsScreen(contactId: state.pathParameters['id']!),
       ),
       GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
-      GoRoute(
-        path: '/settings/appearance',
-        builder: (_, _) => const AppearanceSettingsScreen(),
-      ),
       GoRoute(
         path: '/settings/backup',
         builder: (_, _) => const BackupScreen(),

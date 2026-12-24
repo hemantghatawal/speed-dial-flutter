@@ -18,13 +18,8 @@ class SpeedDialApp extends ConsumerWidget {
     if (ref.watch(firebaseReadyProvider)) {
       ref.watch(quickActionsSyncProvider);
     }
-    final themeMode =
-        ref.watch(preferencesProvider.select((p) => p.themeMode));
-    final accent =
-        ref.watch(preferencesProvider.select((p) => p.accentColor));
-    final fontScale =
-        ref.watch(preferencesProvider.select((p) => p.fontScale));
-
+    final themeMode = ref.watch(preferencesProvider.select((p) => p.themeMode));
+    final accent = ref.watch(preferencesProvider.select((p) => p.accentColor));
     final seed = accent == null ? null : Color(accent);
 
     return DynamicColorBuilder(
@@ -35,18 +30,6 @@ class SpeedDialApp extends ConsumerWidget {
         theme: AppTheme.light(seed: seed, dynamicScheme: lightDynamic),
         darkTheme: AppTheme.dark(seed: seed, dynamicScheme: darkDynamic),
         routerConfig: router,
-        builder: (context, child) {
-          // User font-scale preference stacks on top of the OS text scaling.
-          final media = MediaQuery.of(context);
-          final osScale = media.textScaler.scale(1.0);
-          return MediaQuery(
-            data: media.copyWith(
-              textScaler:
-                  TextScaler.linear((osScale * fontScale).clamp(0.7, 2.2)),
-            ),
-            child: child ?? const SizedBox.shrink(),
-          );
-        },
       ),
     );
   }

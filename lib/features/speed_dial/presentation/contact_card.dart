@@ -24,19 +24,14 @@ class ContactCard extends ConsumerWidget {
   final VoidCallback onLongPress;
 
   static double aspectRatio(UserPreferences prefs) {
-    final ratio = switch (prefs.cardSize) {
-      CardSize.compact => 1.12,
-      CardSize.regular => 1.0,
-      CardSize.large => 0.82,
-    };
-    return prefs.showNumbers && prefs.showNames ? ratio * 0.85 : ratio;
+    return prefs.showNumbers && prefs.showNames ? 0.85 : 1.0;
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bytes = contactPortrait(ref, contact);
     final hasPhoto = bytes != null && bytes.isNotEmpty;
-    final compact = prefs.columns == 4;
+    final compact = prefs.columns == 3;
     final rounded = prefs.cardShape == CardShape.circle;
     final radius = BorderRadius.circular(
       rounded
@@ -132,11 +127,11 @@ class ContactCard extends ConsumerWidget {
                             textAlign: TextAlign.right,
                             style: TextStyle(
                               color: Colors.white,
-                              fontSize: compact
-                                  ? 14
-                                  : prefs.columns == 2
-                                  ? 20
-                                  : 16,
+                              fontSize: switch (prefs.columns) {
+                                1 => 26,
+                                2 => 20,
+                                _ => 16,
+                              },
                               height: 1.18,
                               fontWeight: FontWeight.w700,
                               letterSpacing: -0.25,
@@ -220,53 +215,6 @@ class _Initials extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// List-layout row for the same contact.
-class ContactListTile extends StatelessWidget {
-  const ContactListTile({
-    super.key,
-    required this.contact,
-    required this.prefs,
-    required this.onTap,
-    required this.onLongPress,
-  });
-
-  final SpeedDialContact contact;
-  final UserPreferences prefs;
-  final VoidCallback onTap;
-  final VoidCallback onLongPress;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return ListTile(
-      onTap: onTap,
-      onLongPress: onLongPress,
-      leading: SpeedDialAvatar(contact: contact, radius: 24),
-      title: Text(
-        contact.shownName,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      subtitle: prefs.showNumbers
-          ? Text(
-              contact.preferredPhone.number,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            )
-          : null,
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (contact.isFavorite)
-            Icon(Icons.star_rounded, color: scheme.tertiary, size: 20),
-          const SizedBox(width: 4),
-          Icon(Icons.call, color: scheme.primary),
-        ],
       ),
     );
   }

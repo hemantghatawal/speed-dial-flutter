@@ -16,11 +16,8 @@ void main() {
     const prefs = UserPreferences(
       themeMode: ThemeMode.dark,
       accentColor: 0xFF00897B,
-      fontScale: 1.2,
-      columns: 4,
-      layout: GridLayout.list,
+      columns: 1,
       cardShape: CardShape.squircle,
-      cardSize: CardSize.large,
       avatarSize: AvatarSize.small,
       cardBackground: CardBackground.solid,
       showNames: false,
@@ -36,7 +33,6 @@ void main() {
       'appearance': {'fontScale': 9.0, 'themeMode': 'disco'},
     });
     expect(restored.columns, UserPreferences.maxColumns);
-    expect(restored.fontScale, 1.5);
     expect(restored.themeMode, ThemeMode.system);
   });
 
@@ -45,6 +41,16 @@ void main() {
     expect(prefs.copyWith(columns: 1).columns, UserPreferences.minColumns);
     expect(prefs.copyWith(columns: 9).columns, UserPreferences.maxColumns);
     expect(prefs.copyWith(accentColor: () => null).accentColor, isNull);
+  });
+
+  test('old list and four-column backups migrate to the new grid', () {
+    final prefs = UserPreferences.fromMap({
+      'grid': {'columns': 4, 'layout': 'list'},
+      'appearance': {'fontScale': 1.5},
+    });
+    expect(prefs.columns, 3);
+    expect(prefs.toMap()['grid'], isNot(contains('layout')));
+    expect(prefs.toMap()['appearance'], isNot(contains('fontScale')));
   });
 
   test('tolerates a completely empty map', () {

@@ -41,11 +41,6 @@ class HomeScreen extends ConsumerWidget {
         ),
         actions: [
           IconButton(
-            tooltip: 'Appearance',
-            icon: const Icon(Icons.palette_outlined),
-            onPressed: () => context.push('/settings/appearance'),
-          ),
-          IconButton(
             tooltip: 'Settings',
             icon: const Icon(Icons.settings_outlined),
             onPressed: () => context.push('/settings'),
@@ -122,23 +117,10 @@ class HomeScreen extends ConsumerWidget {
     void onLongPress(SpeedDialContact contact) =>
         showContactActionsSheet(context, ref, contact);
 
-    if (prefs.layout == GridLayout.list) {
-      return SliverList.separated(
-        itemCount: list.length,
-        separatorBuilder: (_, _) => const Divider(height: 1, indent: 72),
-        itemBuilder: (context, index) => ContactListTile(
-          contact: list[index],
-          prefs: prefs,
-          onTap: () => onTap(list[index]),
-          onLongPress: () => onLongPress(list[index]),
-        ),
-      );
-    }
-
     return SliverPadding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       sliver: SliverGrid(
-        key: ValueKey('grid-${prefs.columns}-${prefs.cardSize.name}'),
+        key: ValueKey(prefs.columns),
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: prefs.columns,
           mainAxisSpacing: 8,
