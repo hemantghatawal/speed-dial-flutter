@@ -1,95 +1,54 @@
-import 'dart:convert';
-import 'dart:io';
-
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
-import 'package:share_plus/share_plus.dart';
 
 import 'package:speed_dial/core/error/app_exception.dart';
 import 'package:speed_dial/features/auth/application/auth_providers.dart';
-import 'package:speed_dial/features/backup/data/backup_codec.dart';
+import 'package:speed_dial/features/backup/data/cloud_backup_repository.dart';
+import 'package:speed_dial/features/contacts/application/contact_photos.dart';
+import 'package:speed_dial/features/contacts/application/contact_picker_providers.dart';
 import 'package:speed_dial/features/settings/application/preferences_providers.dart';
 import 'package:speed_dial/features/speed_dial/application/speed_dial_providers.dart';
 
-final backupCodecProvider = Provider<BackupCodec>((ref) => const BackupCodec());
+final backupRepositoryProvider = Provider<CloudBackupRepository>((ref) {
+  final uid = ref.watch(currentUidProvider);
+  if (uid == null) throw const AuthException('Sign in to use cloud backup.');
+  return CloudBackupRepository(ref.watch(firestoreProvider), uid);
+});
 
-/// Export via the system share sheet, import via the system file picker.
+final backupStatusProvider = StreamProvider.autoDispose<BackupStatus?>(
+  (ref) => ref.watch(backupRepositoryProvider).watchStatus(),
+);
+
+final backupControllerProvider = Provider<BackupController>(
+  BackupController.new,
+);
+
 class BackupController {
-  BackupController(this._ref);
+  BackupController(this.ref);
+  final Ref ref;
 
-  final Ref _ref;
-
-  /// Serializes the current speed dial + preferences and opens the share
-  /// sheet. Returns the number of contacts exported.
-  Future<int> export() async {
-    final contacts = _ref.read(orderedContactsProvider).value ?? const [];
-    if (contacts.isEmpty) {
-      throw const ValidationException('Nothing to export yet');
-    }
-    final json = _ref.read(backupCodecProvider).encode(
-          BackupData(
-            contacts: contacts,
-            order: contacts.map((c) => c.id).toList(),
-            preferences: _ref.read(preferencesProvider),
-          ),
-        );
-    final stamp = DateFormat('yyyy-MM-dd').format(DateTime.now());
-    await SharePlus.instance.share(
-      ShareParams(
-        files: [
-          XFile.fromData(
-            utf8.encode(json),
-            mimeType: 'application/json',
-          ),
-        ],
-        fileNameOverrides: ['speed_dial_backup_$stamp.json'],
-        subject: 'Speed Dial backup',
-      ),
+  Future<CloudBackup> capture() async {
+    final devices = await ref.refresh(deviceContactsProvider.future);
+    final contacts = await ref.read(speedDialContactsProvider.future);
+    final order = await ref.read(contactOrderProvider.future);
+    return CloudBackup.capture(
+      reconcileOrder(contacts, order),
+      ref.read(preferencesProvider),
+      indexContactPhotos(devices),
     );
-    return contacts.length;
   }
 
-  /// Lets the user pick a backup file and returns its parsed content for
-  /// preview. Null when the picker is dismissed.
-  Future<BackupData?> pickAndParse() async {
-    final result = await FilePicker.pickFile(
-      type: FileType.custom,
-      allowedExtensions: ['json'],
-    );
-    final path = result?.path;
-    if (path == null) return null;
-    final source = await File(path).readAsString();
-    return _ref.read(backupCodecProvider).decode(source);
-  }
-
-  /// Applies a parsed backup. [replace] wipes entries not in the file;
-  /// merge keeps them. Restores ordering and (when present) preferences.
-  Future<void> apply(BackupData data, {required bool replace}) async {
-    final uid = _ref.read(currentUidProvider);
-    if (uid == null) throw const AuthException('Not signed in');
-
-    await _ref
-        .read(speedDialRepositoryProvider)
-        .importContacts(uid, data.contacts, replace: replace);
-
-    if (replace || data.order.isNotEmpty) {
-      final existingOrder = _ref.read(contactOrderProvider).value ?? const [];
-      final restored = replace
-          ? data.order
-          : [
-              ...existingOrder,
-              ...data.order.where((id) => !existingOrder.contains(id)),
-            ];
-      await _ref.read(orderingRepositoryProvider).setOrder(uid, restored);
+  Future<void> commit(
+    CloudBackupRepository repo,
+    CloudBackup backup, {
+    required bool restore,
+  }) async {
+    if (!identical(repo, ref.read(backupRepositoryProvider))) {
+      throw const AuthException('Account changed. Please try again.');
     }
-
-    final prefs = data.preferences;
-    if (prefs != null && replace) {
-      _ref.read(preferencesProvider.notifier).update((_) => prefs);
+    if (!restore) return repo.save(backup);
+    await repo.restore(backup);
+    if (ref.mounted && ref.read(currentUidProvider) == repo.user.id) {
+      ref.read(preferencesProvider.notifier).applyRestored(backup.preferences);
     }
   }
 }
-
-final backupControllerProvider =
-    Provider<BackupController>(BackupController.new);

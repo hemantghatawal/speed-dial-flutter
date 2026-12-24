@@ -32,7 +32,9 @@ class SettingsScreen extends ConsumerWidget {
           ListTile(
             leading: const Icon(Icons.cloud_sync_outlined),
             title: const Text('Backup & restore'),
-            subtitle: const Text('Export or import your Speed Dial as JSON'),
+            subtitle: const Text(
+              'Contacts, photos, order and appearance in the cloud',
+            ),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/settings/backup'),
           ),

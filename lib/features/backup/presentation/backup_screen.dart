@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import 'package:speed_dial/core/widgets/error_view.dart';
+import 'package:speed_dial/features/auth/application/auth_providers.dart';
 import 'package:speed_dial/features/backup/application/backup_controller.dart';
+import 'package:speed_dial/features/sync/application/connectivity_provider.dart';
 
 class BackupScreen extends ConsumerStatefulWidget {
   const BackupScreen({super.key});
@@ -15,102 +17,125 @@ class BackupScreen extends ConsumerStatefulWidget {
 class _BackupScreenState extends ConsumerState<BackupScreen> {
   bool _busy = false;
 
+  String _counts(int contacts, int photos) =>
+      "$contacts ${contacts == 1 ? 'contact' : 'contacts'} · $photos ${photos == 1 ? 'photo' : 'photos'}";
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final status = ref.watch(backupStatusProvider);
+    final online = !(ref.watch(isOfflineProvider).value ?? false);
+    final email = ref.watch(authStateProvider).value?.email;
+    final enabled = online && !_busy && status.hasValue && !status.hasError;
     return Scaffold(
       appBar: AppBar(title: const Text('Backup & restore')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(20),
         children: [
           Card(
-            child: ListTile(
-              enabled: !_busy,
-              leading: const Icon(Icons.upload_file_outlined),
-              title: const Text('Export as JSON'),
-              subtitle: const Text(
-                  'Share a file with your Speed Dial contacts, order and settings'),
-              onTap: _export,
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.cloud_outlined,
+                    size: 36,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Cloud backup',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  if (email != null) Text(email),
+                  const Divider(height: 32),
+                  status.when(
+                    loading: () => const LinearProgressIndicator(),
+                    error: (_, _) => TextButton(
+                      onPressed: () => ref.invalidate(backupStatusProvider),
+                      child: const Text('Could not load backup. Retry'),
+                    ),
+                    data: (value) {
+                      if (value == null) return const Text('No backup yet');
+                      final date = value.savedAt;
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            date == null
+                                ? 'Saving…'
+                                : 'Last backup · ${DateFormat.yMMMd().add_jm().format(date.toLocal())}',
+                          ),
+                          Text(_counts(value.contacts, value.photos)),
+                        ],
+                      );
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
-          const SizedBox(height: 12),
-          Card(
-            child: ListTile(
-              enabled: !_busy,
-              leading: const Icon(Icons.download_outlined),
-              title: const Text('Import from JSON'),
-              subtitle: const Text('Restore contacts from an exported file'),
-              onTap: _import,
-            ),
+          const SizedBox(height: 16),
+          const Text(
+            'Save your Speed Dial contacts, available profile photos, grid order and appearance. Your other phone contacts stay on this device.',
           ),
-          const SizedBox(height: 24),
-          Text(
-            'Cloud backup is automatic: your Speed Dial is stored in your '
-            'account and restored whenever you sign in on any device. '
-            'JSON export is an extra, offline copy — keep it somewhere safe, '
-            'it contains names and phone numbers.',
-            style: theme.textTheme.bodySmall
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          const SizedBox(height: 20),
+          FilledButton.icon(
+            onPressed: enabled ? () => _run(false) : null,
+            icon: const Icon(Icons.cloud_upload_outlined),
+            label: const Text('Back up now'),
           ),
+          OutlinedButton.icon(
+            onPressed: enabled && status.value != null
+                ? () => _run(true)
+                : null,
+            icon: const Icon(Icons.restore),
+            label: const Text('Restore from cloud'),
+          ),
+          if (!online)
+            const Text('Connect to the internet to back up or restore.'),
+          if (_busy) const LinearProgressIndicator(),
         ],
       ),
     );
   }
 
-  Future<void> _export() async {
+  Future<void> _run(bool restore) async {
     setState(() => _busy = true);
     try {
-      await ref.read(backupControllerProvider).export();
-    } catch (e) {
-      if (mounted) showErrorSnackBar(context, e);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  Future<void> _import() async {
-    setState(() => _busy = true);
-    try {
-      final data = await ref.read(backupControllerProvider).pickAndParse();
-      if (data == null || !mounted) return;
-
-      final replace = await showDialog<bool>(
+      final repo = ref.read(backupRepositoryProvider);
+      final controller = ref.read(backupControllerProvider);
+      final backup = await (restore ? repo.load() : controller.capture());
+      if (!mounted) return;
+      final ok = await showDialog<bool>(
         context: context,
-        builder: (dialogContext) {
-          final exported = data.exportedAt == null
-              ? ''
-              : '\nExported ${DateFormat.yMMMd().format(data.exportedAt!.toLocal())}.';
-          return AlertDialog(
-            title: const Text('Import backup?'),
-            content: Text(
-                '${data.contacts.length} contact${data.contacts.length == 1 ? '' : 's'} found.$exported\n\n'
-                'Merge keeps what you have and adds the file\'s contacts. '
-                'Replace makes your Speed Dial match the file exactly.'),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('Cancel'),
-              ),
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext, false),
-                child: const Text('Merge'),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.pop(dialogContext, true),
-                child: const Text('Replace'),
-              ),
-            ],
-          );
-        },
+        builder: (dialog) => AlertDialog(
+          title: Text(restore ? 'Restore Speed Dial?' : 'Save cloud backup?'),
+          content: Text(
+            '${_counts(backup.contacts.length, backup.photoCount)}\n\n${restore ? "This replaces your current Speed Dial contacts, order and appearance on synced devices. Your phone address book stays unchanged." : "This replaces your previous backup. Only the selected Speed Dial entries and their available thumbnails are uploaded with your settings."}',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialog, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialog, true),
+              child: Text(restore ? 'Restore' : 'Back up'),
+            ),
+          ],
+        ),
       );
-      if (replace == null || !mounted) return;
-
-      await ref
-          .read(backupControllerProvider)
-          .apply(data, replace: replace);
+      if (ok != true || !mounted) return;
+      await controller.commit(repo, backup, restore: restore);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text('Imported ${data.contacts.length} contacts')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              restore ? 'Speed Dial restored' : 'Cloud backup saved',
+            ),
+          ),
+        );
       }
     } catch (e) {
       if (mounted) showErrorSnackBar(context, e);

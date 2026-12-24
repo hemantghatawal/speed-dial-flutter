@@ -43,6 +43,12 @@ class PreferencesNotifier extends Notifier<UserPreferences> {
     return repo.loadLocal();
   }
 
+  void applyRestored(UserPreferences restored) {
+    _remoteDebouncer.dispose();
+    state = restored;
+    ref.read(preferencesRepositoryProvider).saveLocal(restored);
+  }
+
   void update(UserPreferences Function(UserPreferences) change) {
     final next = change(state);
     if (next == state) return;
