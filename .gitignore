@@ -47,3 +47,13 @@ app.*.map.json
 # Firebase CLI diagnostics
 firepit-log.txt
 firebase-debug*.log
+
+# Per-project Firebase client configuration, generated locally
+/android/app/google-services.json
+/lib/firebase_options.dart
+/android/.kotlin/
+.env
+.env.*
+!.env.example
+**/*firebase-adminsdk*.json
+**/service-account*.json

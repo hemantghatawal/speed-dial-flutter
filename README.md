@@ -1,93 +1,75 @@
+<p align="center"><img src="assets/brand/logo.png" width="88" alt=""></p>
+
 # Speed Dial
 
-One tap to reach the people who matter. A Flutter app that keeps your most
-important contacts on a customizable grid and syncs them across devices with
-Firebase — while your full device contact list never leaves your phone.
+Tap a photo to call someone. Speed Dial turns the contacts you choose into a customisable Android calling grid. Drag cards into place, choose a photo for each person and keep the layout in sync across devices.
 
-## First release
+**[Download the Android preview APK](https://github.com/hemantghatawal/speed-dial-flutter/releases/download/v1.0.0-preview.1/speed-dial-preview.apk)** · [Release notes and checksum](https://github.com/hemantghatawal/speed-dial-flutter/releases/tag/v1.0.0-preview.1) · [Report an issue](https://github.com/hemantghatawal/speed-dial-flutter/issues)
 
-Keep the existing Flutter, Riverpod, GoRouter and Firebase stack. Prioritize a
-physical Android device test covering Google sign-in, contact selection,
-direct calling and the with dialer fallback when denied.
-- **Edit:** Tap Edit, then select a card to change its photo or remove it
-  from Speed Dial with undo. Tap Done to return to calling.
-- **Ordering:** Hold a tile and drag it onto another to move it.
-- **Customization & sync:** theme (light/dark/system), Material You dynamic
-  color or accent color, grid/card customization with live
-  preview; preferences dual-written to SharedPreferences (instant boot) and
-  Firestore (cross-device merge sync).
-- **Backup & restore:** Settings → Backup & restore saves one manual Firestore
-  snapshot per account. It includes only Speed Dial entries, available photo
-  thumbnails, grid order and preferences. The snapshot under
-  `users/{uid}/backup` is separate from live sync. Restore replaces the synced
-  grid and settings after confirmation and leaves the phone address book intact.
-- **App shortcuts:** long-press the launcher icon for your top 4 contacts.
-- Settings includes Appearance directly below Backup & restore. Fewer
-  cards per row give each contact more room. Text follows the system size.
+## Install and make your first call
 
-## Android builds
+The preview requires Android 7.0 or later and a Google account. This is an optimised build signed with a development certificate. A future production build with a different signing key will require a fresh installation.
 
-Install Flutter and the Android SDK, then run `flutter doctor -v` and
-`flutter doctor --android-licenses`. Use `flutter build apk --debug` for
-local testing. A debug build works without an upload key.
+1. Download the APK on your Android phone and open it. If Android prompts you, allow installation from the app you used to open the file.
+2. Sign in with Google. Tap **+** and allow contact access to choose a person and number.
+3. Choose a photo if you like, then tap **Save**.
+4. Tap the card to call. With phone permission, a tap can start a call immediately. Without it, Speed Dial opens the system dialler.
 
-For Play distribution, keep the upload keystore outside the repository.
-Copy `android/key.properties.example` to the ignored `android/key.properties`
-and fill it in locally. Use an absolute keystore path. Run
-`flutter build appbundle --release` and test through Play internal testing.
-Register the Play app signing certificate SHA-1 in Firebase for Google sign-in
-on Play builds. Use the debug certificate for local debug builds.
+## Customise the grid
 
-## Firebase for Android
+| Action | How |
+| --- | --- |
+| Reorder contacts | Hold a card and drag it onto another card. |
+| Change a photo | Tap **Edit**, select a card, change the photo and save. Tap **Done** to return to calling. |
+| Remove a card | Select **Edit → a card → Remove from Speed Dial**. Confirm removal or use **Undo** to bring it back. |
+| Adjust the layout | Open **Settings → Appearance** to preview one, two or three cards per row and adjust the theme and labels. |
+| Back up or restore | Open **Settings → Backup & restore**. Restoring replaces your synced grid and preferences after confirmation. |
 
-The Android app `com.hemantghatawal.speeddial` uses Firebase project
-`speed-dial-33dc4`. Only Android is configured. The Firebase console should
-have Google authentication enabled and a default Firestore database.
+## Privacy and sync
 
-For a new development machine, run `cd android && ./gradlew signingReport`
-after the first Flutter build. Register the debug SHA-1 and SHA-256 in
-Firebase project settings. Refresh configuration from the project root.
+- Speed Dial reads your address book locally. Editing or removing a card leaves the original phone contact unchanged.
+- Google sign-in identifies your account. Cloud Firestore syncs the contacts you add, including their phone numbers, custom photos, order and preferences. The full address book stays on the device.
+- A manual backup stores one separate snapshot per account, including available thumbnails for selected contacts. A new backup replaces the previous snapshot.
+
+## Run from source
+
+Use Flutter with Dart 3.11.5 or later in the 3.x series, Android Studio’s bundled JDK (Java 21 or newer), the Android SDK and an Android device or emulator. Firebase is configured for Android only.
 
 ```sh
-dart pub global activate flutterfire_cli
-dart pub global run flutterfire_cli:flutterfire configure --project=speed-dial-33dc4 --platforms=android --android-package-name=com.hemantghatawal.speeddial
+git clone https://github.com/hemantghatawal/speed-dial-flutter.git
+cd speed-dial-flutter
+flutter doctor -v
+flutter pub get
 ```
 
-Validate rules with `firebase deploy --only firestore:rules --project speed-dial-33dc4 --dry-run`.
-Publishing replaces the active rules, so review access changes first.
-
-## Run
+Firebase client files are generated locally and ignored by Git. Before running tests or building, register `com.hemantghatawal.speeddial` in your Firebase project. Enable Google sign-in, add your debug certificate's SHA-1 and SHA-256 fingerprints, and create a Firestore database. Download your Android configuration to `android/app/google-services.json`. Install the Firebase CLI and sign in. FlutterFire generates `lib/firebase_options.dart` in the steps below. Review the [Firestore rules](firebase/firestore.rules) and deploy them to your own project.
 
 ```sh
-flutter pub get
+firebase login
+dart pub global activate flutterfire_cli
+flutterfire configure --project=YOUR_PROJECT_ID --platforms=android --android-package-name=com.hemantghatawal.speeddial
+firebase deploy --only firestore:rules --project YOUR_PROJECT_ID
 flutter run
 ```
 
-Tests and analysis:
+To check the signing fingerprints, use **Gradle → app → Tasks → android → signingReport** in Android Studio. If you add a fingerprint after setup, download an updated Android configuration and rerun FlutterFire. Keep signing keys and service account credentials out of Git.
+
+## Test and build
 
 ```sh
 flutter analyze
 flutter test
+flutter build apk --debug
 ```
 
-## Architecture
+The debug APK is written to `build/app/outputs/flutter-apk/app-debug.apk`. For a production build, copy [key.properties.example](android/key.properties.example) to `android/key.properties`, configure your private keystore outside the repository and register the signing certificate with Firebase. Run `flutter build apk --release` for an APK or `flutter build appbundle --release` for Google Play.
 
-Feature-first modules under `lib/features/<feature>/{domain,data,application,presentation}`:
+## Project structure
 
-- `domain` — models, business rules and repository interfaces. Keep widget styling in presentation.
-- `data` — Firestore and device service implementations.
-- `application` — Riverpod providers/notifiers (state, orchestration).
-- `presentation` — screens and widgets.
+Flutter renders the interface, Riverpod manages state and GoRouter handles navigation. Each [feature](lib/features) separates presentation, application logic, domain models and data access.
 
-Key design decisions (rationale in [PLANNING.md](PLANNING.md)):
-
-- **Ordering** lives in one array document (`settings/ordering`) so any
-  reorder costs exactly one write and last-write-wins is the intended
-  conflict semantic; `reconcileOrder` tolerates drift against the contact set.
-- **Preferences** are merge-written at field granularity, so two devices
-  changing different settings both win.
-- **Privacy invariant:** the repository layer has no path that uploads the
-  device contact list — writes accept either a single explicitly selected
-  contact or entries from the signed-in user’s Speed Dial backup.
-- **Offline:** Firestore local persistence is the sync engine; all mutations
-  queue and replay automatically.
+- [Speed dial](lib/features/speed_dial) manages contact cards, ordering and photo editing.
+- [Calling](lib/features/calling) handles direct calls and the dialler fallback.
+- [Contacts](lib/features/contacts) reads device contacts and loads grid photos on demand.
+- [Backup](lib/features/backup) captures and restores manual snapshots.
+- [Tests](test) cover contact matching, grid gestures, photo editing, backups and navigation.
