@@ -88,7 +88,7 @@ Future<void> showContactActionsSheet(
               color: Theme.of(context).colorScheme.error,
             ),
             title: Text(
-              'Remove from DialPebble',
+              'Remove from Shighra Sampark',
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
             onTap: () {

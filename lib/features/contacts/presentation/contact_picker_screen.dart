@@ -50,7 +50,7 @@ class _ContactPickerScreenState extends ConsumerState<ContactPickerScreen>
     final permission = ref.watch(contactsPermissionProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Add to DialPebble')),
+      appBar: AppBar(title: const Text('Add to Shighra Sampark')),
       body: permission.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => ErrorView(
@@ -230,10 +230,10 @@ class _PermissionRationale extends StatelessWidget {
       icon: Icons.contacts_outlined,
       title: 'Contacts access needed',
       message: permanentlyDenied
-          ? 'Contacts permission is turned off for DialPebble. Enable it in '
+          ? 'Contacts permission is turned off for Shighra Sampark. Enable it in '
               'system settings to pick contacts. Your contact list is only '
               'read on this device — it is never uploaded.'
-          : 'DialPebble reads your contacts so you can pick the people you '
+          : 'Shighra Sampark reads your contacts so you can pick the people you '
               'call most. Your contact list is only read on this device — '
               'it is never uploaded.',
       actionLabel: permanentlyDenied ? 'Open settings' : 'Allow access',

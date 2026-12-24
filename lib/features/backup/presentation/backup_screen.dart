@@ -77,7 +77,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
           ),
           const SizedBox(height: 16),
           const Text(
-            'Save your DialPebble contacts, available profile photos, grid order and appearance. Your other phone contacts stay on this device.',
+            'Save your Shighra Sampark contacts, available profile photos, grid order and appearance. Your other phone contacts stay on this device.',
           ),
           const SizedBox(height: 20),
           FilledButton.icon(
@@ -110,9 +110,9 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       final ok = await showDialog<bool>(
         context: context,
         builder: (dialog) => AlertDialog(
-          title: Text(restore ? 'Restore DialPebble?' : 'Save cloud backup?'),
+          title: Text(restore ? 'Restore Shighra Sampark?' : 'Save cloud backup?'),
           content: Text(
-            '${_counts(backup.contacts.length, backup.photoCount)}\n\n${restore ? "This replaces your current DialPebble contacts, order and appearance on synced devices. Your phone address book stays unchanged." : "This replaces your previous backup. Only the selected DialPebble entries and their available thumbnails are uploaded with your settings."}',
+            '${_counts(backup.contacts.length, backup.photoCount)}\n\n${restore ? "This replaces your current Shighra Sampark contacts, order and appearance on synced devices. Your phone address book stays unchanged." : "This replaces your previous backup. Only the selected Shighra Sampark entries and their available thumbnails are uploaded with your settings."}',
           ),
           actions: [
             TextButton(
@@ -132,7 +132,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              restore ? 'DialPebble restored' : 'Cloud backup saved',
+              restore ? 'Shighra Sampark restored' : 'Cloud backup saved',
             ),
           ),
         );

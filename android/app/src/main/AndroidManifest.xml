@@ -8,7 +8,7 @@
     <uses-permission android:name="android.permission.READ_CONTACTS"/>
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="DialPebble"
+        android:label="Shighra Sampark - Speed Dial"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

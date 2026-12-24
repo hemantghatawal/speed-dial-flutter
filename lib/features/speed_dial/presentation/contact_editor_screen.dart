@@ -66,7 +66,7 @@ class _ContactEditorScreenState extends ConsumerState<ContactEditorScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isNew ? 'Add to DialPebble' : 'Edit contact'),
+        title: Text(_isNew ? 'Add to Shighra Sampark' : 'Edit contact'),
         actions: [
           TextButton(
             onPressed: _saving || _picking ? null : _save,
@@ -107,7 +107,7 @@ class _ContactEditorScreenState extends ConsumerState<ContactEditorScreen> {
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Text(
-                'This photo syncs with your DialPebble account. Your phone contact stays unchanged.',
+                'This photo syncs with your Shighra Sampark account. Your phone contact stays unchanged.',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall,
               ),

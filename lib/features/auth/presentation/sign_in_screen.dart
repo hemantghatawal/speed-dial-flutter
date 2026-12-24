@@ -28,20 +28,28 @@ class SignInScreen extends ConsumerWidget {
               const Spacer(),
               Image.asset('assets/brand/logo.png', width: 120, height: 120),
               const SizedBox(height: 32),
-              Text('DialPebble', style: theme.textTheme.displaySmall),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  'Shighra Sampark',
+                  style: theme.textTheme.displaySmall,
+                ),
+              ),
               const SizedBox(height: 12),
               Text(
                 'One tap to reach the people who matter.\nYour list syncs across your devices.',
                 textAlign: TextAlign.center,
-                style: theme.textTheme.bodyLarge
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
               const Spacer(),
               FilledButton.icon(
                 onPressed: authAction.isLoading
                     ? null
-                    : () =>
-                        ref.read(authControllerProvider.notifier).signInWithGoogle(),
+                    : () => ref
+                          .read(authControllerProvider.notifier)
+                          .signInWithGoogle(),
                 icon: authAction.isLoading
                     ? const SizedBox.square(
                         dimension: 18,
@@ -49,18 +57,20 @@ class SignInScreen extends ConsumerWidget {
                       )
                     : const Icon(Icons.login),
                 label: Text(
-                    authAction.isLoading ? 'Signing in…' : 'Continue with Google'),
+                  authAction.isLoading ? 'Signing in…' : 'Continue with Google',
+                ),
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(56),
                 ),
               ),
               const SizedBox(height: 16),
               Text(
-                'Only contacts you add to DialPebble are stored in the cloud. '
+                'Only contacts you add to Shighra Sampark are stored in the cloud. '
                 'Your full contact list never leaves this device.',
                 textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
             ],
           ),
