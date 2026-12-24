@@ -17,10 +17,9 @@ release signing before distribution. Defer new features until these checks pass.
   session, profile screen, secure sign-out (clears the local Firestore cache).
 - **Speed dial core:** device-contact picker with search and permission flow
   (denied / permanently-denied / settings deep link), multi-number selection,
-  editor (nickname, labels, notes, favorite, preferred number), Firestore
+  editor (nickname, notes, favorite, preferred number), Firestore
   persistence with offline support.
-- **Home:** local contact photos, search (name / nickname / number), label + favorites
-  filter chips, responsive grid (2–4 columns) or list,
+- **Home:** contact photos, responsive grid (2–4 columns) or list,
   empty/loading/error states, pull-to-refresh, offline banner.
 - **Calling:** one-tap Android calling with CALL_PHONE permission, dialer fallback when denied,
   long-press menu (Call · Message · WhatsApp · Details · Edit · Favorite ·
@@ -31,11 +30,14 @@ release signing before distribution. Defer new features until these checks pass.
   color or accent color, text size, grid/card customization with live
   preview; preferences dual-written to SharedPreferences (instant boot) and
   Firestore (cross-device merge sync).
-- **Backup & restore:** versioned JSON export via the share sheet, import
-  with merge/replace preview; cloud restore is implicit on sign-in.
+- **Backup & restore:** Settings → Backup & restore saves one manual Firestore
+  snapshot per account. It includes only Speed Dial entries, available photo
+  thumbnails, grid order and preferences. The snapshot under
+  `users/{uid}/backup` is separate from live sync. Restore replaces the synced
+  grid and settings after confirmation and leaves the phone address book intact.
 - **App shortcuts:** long-press the launcher icon for your top 4 contacts.
 - The Speed Dial header opens Appearance and Settings directly. Reorder
-  contacts with the arrows in the search bar.
+  contacts with the arrows in the header.
 
 ## Android builds
 
@@ -100,6 +102,6 @@ Key design decisions (rationale in [PLANNING.md](PLANNING.md)):
   changing different settings both win.
 - **Privacy invariant:** the repository layer has no path that uploads the
   device contact list — writes accept either a single explicitly selected
-  contact or entries from a user-supplied backup file.
+  contact or entries from the signed-in user’s Speed Dial backup.
 - **Offline:** Firestore local persistence is the sync engine; all mutations
   queue and replay automatically.
