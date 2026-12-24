@@ -23,7 +23,7 @@ class SpeedDialAvatar extends ConsumerWidget {
     return ContactAvatar(
       displayName: contact.shownName,
       radius: radius,
-      photo: photo,
+      photo: photo ?? contact.restoredPhoto,
     );
   }
 }

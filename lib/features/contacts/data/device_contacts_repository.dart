@@ -3,8 +3,7 @@ import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:speed_dial/features/contacts/domain/device_contact.dart';
 
 /// Reads device contacts via flutter_contacts. Read-only by design — this
-/// app never writes to the device address book, and this data never leaves
-/// the device.
+/// app never writes to the device address book, and the address book stays local.
 class DeviceContactsRepository {
   const DeviceContactsRepository();
 

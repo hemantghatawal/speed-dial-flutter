@@ -4,6 +4,18 @@ import 'package:speed_dial/core/error/app_exception.dart';
 import 'package:speed_dial/features/speed_dial/domain/speed_dial_contact.dart';
 import 'package:speed_dial/features/speed_dial/domain/speed_dial_repository.dart';
 
+SpeedDialContact readContact(String id, Map<String, dynamic> data) {
+  final contact = SpeedDialContact.fromMap(id, data);
+  final photo = data['photo'];
+  return photo is Blob ? contact.copyWith(restoredPhoto: photo.bytes) : contact;
+}
+
+Map<String, dynamic> writeContact(SpeedDialContact contact) => {
+  ...contact.toMap(),
+  if (contact.restoredPhoto case final bytes?) 'photo': Blob(bytes),
+  if (contact.createdAt case final created?) 'createdAt': created,
+};
+
 class FirestoreSpeedDialRepository implements SpeedDialRepository {
   FirestoreSpeedDialRepository(this._firestore);
 
@@ -16,7 +28,7 @@ class FirestoreSpeedDialRepository implements SpeedDialRepository {
   Stream<List<SpeedDialContact>> watchContacts(String uid) {
     return _collection(uid).snapshots().map(
       (snapshot) => snapshot.docs
-          .map((doc) => SpeedDialContact.fromMap(doc.id, doc.data()))
+          .map((doc) => readContact(doc.id, doc.data()))
           .where((c) => c.phoneNumbers.isNotEmpty)
           .toList(),
     );
@@ -31,7 +43,8 @@ class FirestoreSpeedDialRepository implements SpeedDialRepository {
       throw const ValidationException('Contact needs at least one number');
     }
     final doc = _collection(uid).doc(contact.id);
-    final data = contact.toMap()..['updatedAt'] = FieldValue.serverTimestamp();
+    final data = writeContact(contact)
+      ..['updatedAt'] = FieldValue.serverTimestamp();
     // `createdAt` only on first write; merge keeps it intact afterwards.
     data.putIfAbsent('createdAt', FieldValue.serverTimestamp);
     await doc.set(data, SetOptions(merge: true));

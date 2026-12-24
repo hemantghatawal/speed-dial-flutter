@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 
 /// One phone number belonging to a speed dial contact.
@@ -50,6 +51,7 @@ class SpeedDialContact {
     required this.phoneNumbers,
     required this.preferredNumber,
     this.nickname,
+    this.restoredPhoto,
     this.notes,
     this.isFavorite = false,
     this.createdAt,
@@ -61,6 +63,7 @@ class SpeedDialContact {
 
   final String displayName;
   final String? nickname;
+  final Uint8List? restoredPhoto;
   final List<ContactPhone> phoneNumbers;
 
   /// Normalized form of the number dialed on tap. Always one of
@@ -85,6 +88,7 @@ class SpeedDialContact {
   SpeedDialContact copyWith({
     String? displayName,
     String? nickname,
+    Uint8List? restoredPhoto,
     List<ContactPhone>? phoneNumbers,
     String? preferredNumber,
     String? notes,
@@ -94,6 +98,7 @@ class SpeedDialContact {
       id: id,
       displayName: displayName ?? this.displayName,
       nickname: nickname ?? this.nickname,
+      restoredPhoto: restoredPhoto ?? this.restoredPhoto,
       phoneNumbers: phoneNumbers ?? this.phoneNumbers,
       preferredNumber: preferredNumber ?? this.preferredNumber,
       notes: notes ?? this.notes,
