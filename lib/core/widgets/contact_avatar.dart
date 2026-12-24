@@ -33,7 +33,7 @@ class ContactAvatar extends StatelessWidget {
       radius: radius,
       backgroundColor: bg,
       child: Text(
-        _initials(displayName),
+        initials(displayName),
         style: TextStyle(
           fontSize: radius * 0.7,
           fontWeight: FontWeight.w600,
@@ -43,10 +43,11 @@ class ContactAvatar extends StatelessWidget {
     );
   }
 
-  String _initials(String name) {
+  static String initials(String name) {
     final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
     if (parts.isEmpty) return '?';
     if (parts.length == 1) return parts.first.characters.first.toUpperCase();
-    return (parts.first.characters.first + parts.last.characters.first).toUpperCase();
+    return (parts.first.characters.first + parts.last.characters.first)
+        .toUpperCase();
   }
 }

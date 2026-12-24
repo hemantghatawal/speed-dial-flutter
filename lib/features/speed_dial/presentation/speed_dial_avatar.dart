@@ -1,9 +1,17 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:speed_dial/core/widgets/contact_avatar.dart';
 import 'package:speed_dial/features/contacts/application/contact_photos.dart';
 import 'package:speed_dial/features/speed_dial/domain/speed_dial_contact.dart';
+
+Uint8List? contactPortrait(WidgetRef ref, SpeedDialContact contact) {
+  final photo = ref.watch(
+    contactPhotosProvider.select((photos) => photos[contact.preferredNumber]),
+  );
+  return photo ?? contact.restoredPhoto;
+}
 
 class SpeedDialAvatar extends ConsumerWidget {
   const SpeedDialAvatar({
@@ -17,13 +25,10 @@ class SpeedDialAvatar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final photo = ref.watch(
-      contactPhotosProvider.select((photos) => photos[contact.preferredNumber]),
-    );
     return ContactAvatar(
       displayName: contact.shownName,
       radius: radius,
-      photo: photo ?? contact.restoredPhoto,
+      photo: contactPortrait(ref, contact),
     );
   }
 }
