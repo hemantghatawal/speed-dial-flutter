@@ -24,7 +24,7 @@ class ContactDetailsScreen extends ConsumerWidget {
         body: const EmptyState(
           icon: Icons.person_off_outlined,
           title: 'Contact not found',
-          message: 'This contact was removed from Shighra Sampark.',
+          message: 'This contact was removed from Speed Dial.',
         ),
       );
     }

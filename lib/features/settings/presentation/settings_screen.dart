@@ -44,7 +44,7 @@ class SettingsScreen extends ConsumerWidget {
           const Divider(),
           const AboutListTile(
             icon: Icon(Icons.info_outline),
-            applicationName: 'Shighra Sampark - Speed Dial',
+            applicationName: 'Speed Dial',
             applicationIcon: Image(
               image: AssetImage('assets/brand/logo.png'),
               width: 48,

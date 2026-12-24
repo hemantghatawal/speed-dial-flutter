@@ -24,7 +24,7 @@ class SpeedDialApp extends ConsumerWidget {
 
     return DynamicColorBuilder(
       builder: (lightDynamic, darkDynamic) => MaterialApp.router(
-        title: 'Shighra Sampark - Speed Dial',
+        title: 'Speed Dial',
         debugShowCheckedModeBanner: false,
         themeMode: themeMode,
         theme: AppTheme.light(seed: seed, dynamicScheme: lightDynamic),

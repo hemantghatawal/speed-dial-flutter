@@ -31,7 +31,7 @@ class SignInScreen extends ConsumerWidget {
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  'Shighra Sampark',
+                  'Speed Dial',
                   style: theme.textTheme.displaySmall,
                 ),
               ),
@@ -65,7 +65,7 @@ class SignInScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'Only contacts you add to Shighra Sampark are stored in the cloud. '
+                'Only contacts you add to Speed Dial are stored in the cloud. '
                 'Your full contact list never leaves this device.',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall?.copyWith(

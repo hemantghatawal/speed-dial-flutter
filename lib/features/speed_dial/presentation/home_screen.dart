@@ -33,7 +33,7 @@ class HomeScreen extends ConsumerWidget {
         title: const FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
-            'Shighra Sampark',
+            'Speed Dial',
             style: TextStyle(
               fontSize: 23,
               fontWeight: FontWeight.w700,

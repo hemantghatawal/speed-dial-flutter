@@ -47,7 +47,7 @@ class ProfileScreen extends ConsumerWidget {
           Card(
             child: ListTile(
               leading: const Icon(Icons.contacts_outlined),
-              title: const Text('Shighra Sampark contacts'),
+              title: const Text('Speed Dial contacts'),
               trailing: Text('$contactCount', style: theme.textTheme.titleMedium),
             ),
           ),
