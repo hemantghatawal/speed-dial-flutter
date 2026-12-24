@@ -47,7 +47,7 @@ class ProfileScreen extends ConsumerWidget {
           Card(
             child: ListTile(
               leading: const Icon(Icons.contacts_outlined),
-              title: const Text('Speed Dial contacts'),
+              title: const Text('DialPebble contacts'),
               trailing: Text('$contactCount', style: theme.textTheme.titleMedium),
             ),
           ),
@@ -68,7 +68,7 @@ class ProfileScreen extends ConsumerWidget {
       builder: (context) => AlertDialog(
         title: const Text('Sign out?'),
         content: const Text(
-            'Your Speed Dial stays safely in the cloud and will be back '
+            'Your contact grid stays safely in the cloud and will be back '
             'when you sign in again. Local data on this device is cleared.'),
         actions: [
           TextButton(

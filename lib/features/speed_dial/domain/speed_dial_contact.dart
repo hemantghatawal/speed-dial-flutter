@@ -65,7 +65,7 @@ class SpeedDialContact {
   final String? nickname;
   final Uint8List? restoredPhoto;
 
-  /// A portrait explicitly chosen in Speed Dial, separate from device contacts.
+  /// A portrait explicitly chosen in DialPebble, separate from device contacts.
   final Uint8List? customPhoto;
 
   Uint8List? portrait(Uint8List? devicePhoto) =>

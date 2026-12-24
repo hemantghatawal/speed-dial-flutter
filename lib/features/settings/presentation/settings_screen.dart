@@ -44,7 +44,12 @@ class SettingsScreen extends ConsumerWidget {
           const Divider(),
           const AboutListTile(
             icon: Icon(Icons.info_outline),
-            applicationName: 'Speed Dial',
+            applicationName: 'DialPebble',
+            applicationIcon: Image(
+              image: AssetImage('assets/brand/logo.png'),
+              width: 48,
+              height: 48,
+            ),
             applicationVersion: '1.0.0',
             aboutBoxChildren: [
               Text(

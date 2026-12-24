@@ -50,7 +50,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Speed Dial'), findsOneWidget);
+      expect(find.text('DialPebble'), findsOneWidget);
       expect(find.byType(SearchBar), findsNothing);
       expect(find.byType(FilterChip), findsNothing);
       expect(find.byType(NavigationBar), findsNothing);

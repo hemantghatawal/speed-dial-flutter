@@ -33,7 +33,7 @@ class HomeScreen extends ConsumerWidget {
         title: const FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
-            'Speed Dial',
+            'DialPebble',
             style: TextStyle(
               fontSize: 25,
               fontWeight: FontWeight.w700,
@@ -107,7 +107,7 @@ class HomeScreen extends ConsumerWidget {
         hasScrollBody: false,
         child: EmptyState(
           icon: Icons.dialpad_rounded,
-          title: 'Your Speed Dial is empty',
+          title: 'Add your first contact',
           message: 'Add the people you call most and reach them in one tap.',
           actionLabel: 'Add contact',
           onAction: () => context.push('/contacts/pick'),

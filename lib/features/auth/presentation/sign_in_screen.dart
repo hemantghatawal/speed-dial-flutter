@@ -26,20 +26,9 @@ class SignInScreen extends ConsumerWidget {
           child: Column(
             children: [
               const Spacer(),
-              Container(
-                padding: const EdgeInsets.all(28),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primaryContainer,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.dialpad_rounded,
-                  size: 64,
-                  color: theme.colorScheme.onPrimaryContainer,
-                ),
-              ),
+              Image.asset('assets/brand/logo.png', width: 120, height: 120),
               const SizedBox(height: 32),
-              Text('Speed Dial', style: theme.textTheme.displaySmall),
+              Text('DialPebble', style: theme.textTheme.displaySmall),
               const SizedBox(height: 12),
               Text(
                 'One tap to reach the people who matter.\nYour list syncs across your devices.',
@@ -67,7 +56,7 @@ class SignInScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'Only contacts you add to Speed Dial are stored in the cloud. '
+                'Only contacts you add to DialPebble are stored in the cloud. '
                 'Your full contact list never leaves this device.',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall

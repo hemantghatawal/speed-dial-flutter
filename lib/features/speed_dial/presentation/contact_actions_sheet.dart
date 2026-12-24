@@ -88,7 +88,7 @@ Future<void> showContactActionsSheet(
               color: Theme.of(context).colorScheme.error,
             ),
             title: Text(
-              'Remove from Speed Dial',
+              'Remove from DialPebble',
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
             onTap: () {
