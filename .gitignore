@@ -43,3 +43,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Firebase CLI diagnostics
+firepit-log.txt
+firebase-debug*.log

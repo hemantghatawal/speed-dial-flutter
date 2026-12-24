@@ -4,7 +4,12 @@ One tap to reach the people who matter. A Flutter app that keeps your most
 important contacts on a customizable grid and syncs them across devices with
 Firebase — while your full device contact list never leaves your phone.
 
-Built from the technical blueprint in [PLANNING.md](PLANNING.md).
+## First release
+
+Keep the existing Flutter, Riverpod, GoRouter and Firebase stack. Prioritize a
+physical Android device test covering Google sign-in, contact selection,
+direct calling and the dialer fallback, restart and offline edits followed by sync. Configure
+release signing before distribution. Defer new features until these checks pass.
 
 ## What's implemented (Phases 0–6 of the roadmap)
 
@@ -14,59 +19,54 @@ Built from the technical blueprint in [PLANNING.md](PLANNING.md).
   (denied / permanently-denied / settings deep link), multi-number selection,
   editor (nickname, labels, notes, favorite, preferred number), Firestore
   persistence with offline support.
-- **Home:** greeting, search (name / nickname / number), label + favorites
-  filter chips, recent searches, responsive grid (2–4 columns) or list,
+- **Home:** local contact photos, search (name / nickname / number), label + favorites
+  filter chips, responsive grid (2–4 columns) or list,
   empty/loading/error states, pull-to-refresh, offline banner.
-- **Calling:** tap to dial (`tel:`, no CALL_PHONE permission needed),
+- **Calling:** one-tap Android calling with CALL_PHONE permission, dialer fallback when denied,
   long-press menu (Call · Message · WhatsApp · Details · Edit · Favorite ·
-  Remove with undo), optional confirm-before-call, call count + last-called
-  tracking.
+  Remove with undo).
 - **Ordering:** drag-and-drop reorder screen; one debounced write per drag
   session to a single ordering document.
 - **Customization & sync:** theme (light/dark/system), Material You dynamic
   color or accent color, text size, grid/card customization with live
   preview; preferences dual-written to SharedPreferences (instant boot) and
   Firestore (cross-device merge sync).
-- **History:** recent calls + most called, derived from synced call metadata.
-- **Security:** optional app lock — 4-digit PIN (salted hash in the system
-  keystore via flutter_secure_storage, never synced) with fingerprint/face
-  unlock, configurable relock timeout, and automatic wipe on sign-out.
 - **Backup & restore:** versioned JSON export via the share sheet, import
   with merge/replace preview; cloud restore is implicit on sign-in.
 - **App shortcuts:** long-press the launcher icon for your top 4 contacts.
-- Navigation shell (bottom bar / tablet rail), Material 3 theming,
-  feature-first architecture with Riverpod 3.
+- The Speed Dial header opens Appearance and Settings directly. Reorder
+  contacts with the arrows in the search bar.
 
-Not yet implemented (later roadmap phases): notifications (birthday /
-haven't-called reminders), home-screen widget, Hindi localization.
+## Android builds
 
-## Firebase setup (required once)
+Install Flutter and the Android SDK, then run `flutter doctor -v` and
+`flutter doctor --android-licenses`. Use `flutter build apk --debug` for
+local testing. A debug build works without an upload key.
 
-The repo ships with a placeholder `lib/firebase_options.dart`; until you
-replace it the app boots to a setup screen.
+For Play distribution, keep the upload keystore outside the repository.
+Copy `android/key.properties.example` to the ignored `android/key.properties`
+and fill it in locally. Use an absolute keystore path. Run
+`flutter build appbundle --release` and test through Play internal testing.
+Register the Play app signing certificate SHA-1 in Firebase for Google sign-in
+on Play builds. Use the debug certificate for local debug builds.
 
-1. Create a project at [console.firebase.google.com](https://console.firebase.google.com).
-2. **Authentication → Sign-in method → Google → Enable.**
-3. **Firestore Database → Create database** (production mode).
-4. Deploy the security rules: copy `firebase/firestore.rules` into the Rules
-   tab (or `firebase deploy --only firestore:rules` with the Firebase CLI).
-5. Install and run the FlutterFire CLI from the repo root:
-   ```sh
-   dart pub global activate flutterfire_cli
-   flutterfire configure        # overwrites lib/firebase_options.dart
-   ```
-6. Android + Google Sign-In needs your debug signing fingerprint registered:
-   ```sh
-   cd android && ./gradlew signingReport   # copy the debug SHA-1
-   ```
-   Add it in Firebase console → Project settings → your Android app →
-   *Add fingerprint*, then re-run `flutterfire configure` (or re-download
-   `google-services.json`).
-7. If Google sign-in fails with "no ID token", pass the project's OAuth
-   **web** client ID explicitly:
-   ```sh
-   flutter run --dart-define=GOOGLE_SERVER_CLIENT_ID=xxxx.apps.googleusercontent.com
-   ```
+## Firebase for Android
+
+The Android app `com.hemantghatawal.speeddial` uses Firebase project
+`speed-dial-33dc4`. Only Android is configured. The Firebase console should
+have Google authentication enabled and a default Firestore database.
+
+For a new development machine, run `cd android && ./gradlew signingReport`
+after the first Flutter build. Register the debug SHA-1 and SHA-256 in
+Firebase project settings. Refresh configuration from the project root.
+
+```sh
+dart pub global activate flutterfire_cli
+dart pub global run flutterfire_cli:flutterfire configure --project=speed-dial-33dc4 --platforms=android --android-package-name=com.hemantghatawal.speeddial
+```
+
+Validate rules with `firebase deploy --only firestore:rules --project speed-dial-33dc4 --dry-run`.
+Publishing replaces the active rules, so review access changes first.
 
 ## Run
 
@@ -86,8 +86,8 @@ flutter test
 
 Feature-first modules under `lib/features/<feature>/{domain,data,application,presentation}`:
 
-- `domain` — pure Dart entities + repository interfaces.
-- `data` — Firestore/plugin implementations (the only layer touching SDKs).
+- `domain` — models, business rules and repository interfaces. Keep widget styling in presentation.
+- `data` — Firestore and device service implementations.
 - `application` — Riverpod providers/notifiers (state, orchestration).
 - `presentation` — screens and widgets.
 
