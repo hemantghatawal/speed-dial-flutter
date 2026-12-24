@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
-import 'package:speed_dial/core/widgets/contact_avatar.dart';
+import 'package:speed_dial/features/speed_dial/presentation/speed_dial_avatar.dart';
 import 'package:speed_dial/features/settings/domain/user_preferences.dart';
 import 'package:speed_dial/features/speed_dial/domain/speed_dial_contact.dart';
+import 'package:speed_dial/features/speed_dial/presentation/contact_label_style.dart';
 
 /// One speed dial tile. Rendering is driven entirely by [UserPreferences]
 /// so the appearance settings preview and the home grid stay identical.
@@ -40,21 +41,53 @@ class ContactCard extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    ContactAvatar(
-                      displayName: contact.shownName,
-                      radius: _avatarRadius(),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Stack(
+                      children: [
+                        SpeedDialAvatar(
+                          contact: contact,
+                          radius: _avatarRadius(),
+                        ),
+                        Positioned(
+                          right: 0,
+                          bottom: 0,
+                          child: Container(
+                            width: 28,
+                            height: 28,
+                            decoration: BoxDecoration(
+                              color: const Color(0xff008564),
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: _background(scheme),
+                                width: 2,
+                              ),
+                            ),
+                            child: const Icon(
+                              Icons.call_rounded,
+                              size: 15,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                        if (contact.isFavorite)
+                          const Positioned(
+                            top: 0,
+                            left: 0,
+                            child: CircleAvatar(
+                              radius: 11,
+                              backgroundColor: Color(0xffffedbd),
+                              child: Icon(
+                                Icons.star_rounded,
+                                color: Color(0xff985300),
+                                size: 16,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
-                    if (contact.isFavorite)
-                      Positioned(
-                        right: -4,
-                        top: -4,
-                        child: Icon(Icons.star_rounded,
-                            size: 18, color: scheme.tertiary),
-                      ),
-                  ],
+                  ),
                 ),
                 if (prefs.showNames) ...[
                   const SizedBox(height: 8),
@@ -63,7 +96,10 @@ class ContactCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.titleSmall,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                    ),
                   ),
                 ],
                 if (prefs.showNumbers) ...[
@@ -72,10 +108,9 @@ class ContactCard extends StatelessWidget {
                     contact.preferredPhone.number,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodySmall
-                        ?.copyWith(color: scheme.onSurfaceVariant),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
                 ],
               ],
@@ -89,8 +124,8 @@ class ContactCard extends StatelessWidget {
   double _avatarRadius() {
     final base = switch (prefs.avatarSize) {
       AvatarSize.small => 22.0,
-      AvatarSize.medium => 28.0,
-      AvatarSize.large => 34.0,
+      AvatarSize.medium => 34.0,
+      AvatarSize.large => 42.0,
     };
     final sizeFactor = switch (prefs.cardSize) {
       CardSize.compact => 0.85,
@@ -101,20 +136,26 @@ class ContactCard extends StatelessWidget {
   }
 
   ShapeBorder _shape() => switch (prefs.cardShape) {
-        CardShape.rounded =>
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        CardShape.circle =>
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(48)),
-        CardShape.squircle => ContinuousRectangleBorder(
-            borderRadius: BorderRadius.circular(48)),
-      };
+    CardShape.rounded => RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(26),
+    ),
+    CardShape.circle => RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(48),
+    ),
+    CardShape.squircle => ContinuousRectangleBorder(
+      borderRadius: BorderRadius.circular(48),
+    ),
+  };
 
   Color _background(ColorScheme scheme) {
     switch (prefs.cardBackground) {
       case CardBackground.solid:
         return scheme.surfaceContainerHigh;
       case CardBackground.tinted:
-        return scheme.secondaryContainer.withValues(alpha: 0.45);
+        return Color.alphaBlend(
+          scheme.primary.withValues(alpha: 0.035),
+          scheme.surfaceContainerLowest,
+        );
       case CardBackground.labelColor:
         final label = contact.labels.firstOrNull;
         return label == null
@@ -145,15 +186,18 @@ class ContactListTile extends StatelessWidget {
     return ListTile(
       onTap: onTap,
       onLongPress: onLongPress,
-      leading: ContactAvatar(displayName: contact.shownName, radius: 24),
+      leading: SpeedDialAvatar(contact: contact, radius: 24),
       title: Text(
         contact.shownName,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
       subtitle: prefs.showNumbers
-          ? Text(contact.preferredPhone.number,
-              maxLines: 1, overflow: TextOverflow.ellipsis)
+          ? Text(
+              contact.preferredPhone.number,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            )
           : null,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
