@@ -15,13 +15,13 @@ class ContactCard extends ConsumerWidget {
     required this.contact,
     required this.prefs,
     required this.onTap,
-    required this.onLongPress,
+    this.onLongPress,
   });
 
   final SpeedDialContact contact;
   final UserPreferences prefs;
   final VoidCallback onTap;
-  final VoidCallback onLongPress;
+  final VoidCallback? onLongPress;
 
   static double aspectRatio(UserPreferences prefs) {
     return prefs.showNumbers && prefs.showNames ? 0.85 : 1.0;
@@ -51,7 +51,7 @@ class ContactCard extends ConsumerWidget {
           'Call ${contact.shownName}${contact.isFavorite ? ', favorite' : ''}',
       onTap: onTap,
       onLongPress: onLongPress,
-      onLongPressHint: 'Contact options',
+      onLongPressHint: onLongPress == null ? null : 'Contact options',
       excludeSemantics: true,
       child: Material(
         clipBehavior: Clip.antiAlias,

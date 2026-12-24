@@ -9,6 +9,8 @@ import 'package:speed_dial/features/calling/presentation/call_helpers.dart';
 import 'package:speed_dial/features/settings/application/preferences_providers.dart';
 import 'package:speed_dial/features/settings/domain/user_preferences.dart';
 import 'package:speed_dial/features/speed_dial/application/speed_dial_providers.dart';
+import 'package:speed_dial/features/speed_dial/application/speed_dial_actions.dart';
+import 'package:speed_dial/features/speed_dial/presentation/draggable_contact.dart';
 import 'package:speed_dial/features/speed_dial/domain/speed_dial_contact.dart';
 import 'package:speed_dial/features/speed_dial/presentation/contact_actions_sheet.dart';
 import 'package:speed_dial/features/speed_dial/presentation/contact_card.dart';
@@ -127,16 +129,26 @@ class HomeScreen extends ConsumerWidget {
           crossAxisSpacing: 8,
           childAspectRatio: ContactCard.aspectRatio(prefs),
         ),
-        delegate: SliverChildBuilderDelegate(
-          (context, index) => ContactCard(
-            key: ValueKey(list[index].id),
-            contact: list[index],
-            prefs: prefs,
-            onTap: () => onTap(list[index]),
-            onLongPress: () => onLongPress(list[index]),
-          ),
-          childCount: list.length,
-        ),
+        delegate: SliverChildBuilderDelegate((_, index) {
+          final contact = list[index];
+          return DraggableContact(
+            key: ValueKey(contact.id),
+            id: contact.id,
+            onOptions: () => onLongPress(contact),
+            onMove: (from, to) async {
+              try {
+                await ref.read(speedDialActionsProvider).move(from, to);
+              } catch (error) {
+                if (context.mounted) showErrorSnackBar(context, error);
+              }
+            },
+            child: ContactCard(
+              contact: contact,
+              prefs: prefs,
+              onTap: () => onTap(contact),
+            ),
+          );
+        }, childCount: list.length),
       ),
     );
   }

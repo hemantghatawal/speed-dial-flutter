@@ -19,15 +19,15 @@ release signing before distribution. Defer new features until these checks pass.
   (denied / permanently-denied / settings deep link), multi-number selection,
   editor (nickname, notes, favorite, preferred number), Firestore
   persistence with offline support.
-- **Home:** contact photos, responsive grid (2–4 columns) or list,
+- **Home:** contact photos, responsive grid with one to three cards per row,
   empty/loading/error states, pull-to-refresh, offline banner.
 - **Calling:** one-tap Android calling with CALL_PHONE permission, dialer fallback when denied,
   long-press menu (Call · Message · WhatsApp · Details · Edit · Favorite ·
   Remove with undo).
-- **Ordering:** drag-and-drop reorder screen; one debounced write per drag
-  session to a single ordering document.
+- **Ordering:** Hold a tile and drag it onto another to move it. Release without
+  moving for contact options. Each completed move saves the new order once.
 - **Customization & sync:** theme (light/dark/system), Material You dynamic
-  color or accent color, text size, grid/card customization with live
+  color or accent color, grid/card customization with live
   preview; preferences dual-written to SharedPreferences (instant boot) and
   Firestore (cross-device merge sync).
 - **Backup & restore:** Settings → Backup & restore saves one manual Firestore
@@ -36,8 +36,8 @@ release signing before distribution. Defer new features until these checks pass.
   `users/{uid}/backup` is separate from live sync. Restore replaces the synced
   grid and settings after confirmation and leaves the phone address book intact.
 - **App shortcuts:** long-press the launcher icon for your top 4 contacts.
-- The Speed Dial header opens Appearance and Settings directly. Reorder
-  contacts from Appearance → Reorder contacts.
+- Settings includes Appearance directly below Backup & restore. Fewer
+  cards per row give each contact more room. Text follows the system size.
 
 ## Android builds
 

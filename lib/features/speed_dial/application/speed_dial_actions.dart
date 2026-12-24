@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:speed_dial/core/error/app_exception.dart';
-import 'package:speed_dial/core/utils/debouncer.dart';
 import 'package:speed_dial/features/auth/application/auth_providers.dart';
 import 'package:speed_dial/features/speed_dial/application/speed_dial_providers.dart';
 import 'package:speed_dial/features/speed_dial/domain/speed_dial_contact.dart';
@@ -15,7 +14,6 @@ class SpeedDialActions {
 
   final Ref _ref;
   final _uuid = const Uuid();
-  final _orderDebouncer = Debouncer(const Duration(milliseconds: 400));
 
   String get _uid {
     final uid = _ref.read(currentUidProvider);
@@ -60,12 +58,14 @@ class SpeedDialActions {
     await _ref.read(orderingRepositoryProvider).setOrder(_uid, order);
   }
 
-  /// Persists a full new order. Debounced so a drag session costs one write.
-  void setOrder(List<String> contactIds) {
-    final uid = _uid;
-    _orderDebouncer(
-      () => _ref.read(orderingRepositoryProvider).setOrder(uid, contactIds),
-    );
+  /// Resolve IDs against the latest snapshot, since sync can change the grid
+  /// while a finger is down. A completed move costs one ordering write.
+  Future<void> move(String from, String to) async {
+    final ids = _currentOrder();
+    final target = ids.indexOf(to);
+    if (target < 0 || from == to || !ids.remove(from)) return;
+    ids.insert(target, from);
+    await _ref.read(orderingRepositoryProvider).setOrder(_uid, ids);
   }
 
   Future<void> toggleFavorite(SpeedDialContact contact) =>
